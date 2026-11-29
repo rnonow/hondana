@@ -109,6 +109,7 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 .panel{position:fixed;inset:0 0 0 auto;width:min(420px,100%);background:var(--panel);box-shadow:-20px 0 40px #0005;padding:20px;overflow:auto;z-index:40;translate:105% 0;visibility:hidden;transition:translate .25s,visibility .25s}
 .panel.open{translate:0;visibility:visible}
 .panel h2{font-size:20px;margin:0 0 12px;line-height:1.3}
+.stars{display:flex;gap:2px;margin:-4px 0 8px}.stars[hidden]{display:none}.stars button{border:0;background:none;padding:0;width:44px;height:44px;min-height:0;font-size:30px;line-height:1;color:#c9c2b6;cursor:pointer}.stars button.on{color:#f0a020}
 .fld{margin-bottom:10px}.fld label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -812,6 +813,7 @@ function confirmP(t,cb){openPanel(`<button class="x" data-close>閉じる</butto
 /* ---- 本の詳細・編集 ---- */
 function form(b,add){return `
   <div class="prev">${faceHTML(b,150)}<div class="pinfo">${b.title?`<b>${esc(b.title)}</b>${b.author?`<span>${esc(b.author)}</span>`:''}${b.publisher?`<span>${esc(b.publisher)}</span>`:''}${b.pubdate?`<span>${esc(fmtDate(b.pubdate))}</span>`:''}${b.isbn?`<span class="note">ISBN ${esc(b.isbn)}</span>`:''}${!add&&b.doneAt?`<span class="note">読了日 ${esc(b.doneAt.replace(/-/g,'/'))}</span>`:''}`:'<span class="note">バーコードを読み取るか、キーワードで探すと、ここに本の情報が出ます</span>'}${b.cover||b.spine?'<button id="imgClr">撮った写真を外す</button>':''}</div></div>
+  ${add?'':`<div class="stars" id="f-stars" data-r="${b.rating||0}" ${b.status==='done'?'':'hidden'}>${[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" class="${i<=(b.rating||0)?'on':''}" aria-label="評価${i}">★</button>`).join('')}</div>`}
   <details class="fixinfo" id="fixinfo"><summary class="note" style="cursor:pointer;min-height:40px;display:flex;align-items:center;margin:0 0 6px">▸ タイトルなどを手で入力・直す</summary>
   <div class="fld"><label>タイトル</label><input id="f-title" value="${esc(b.title)}"></div>
   <div class="two"><div class="fld"><label>著者</label><input id="f-author" value="${esc(b.author)}"></div><div class="fld"><label>出版社</label><input id="f-publisher" value="${esc(b.publisher)}"></div></div>
@@ -825,11 +827,15 @@ ${add?`  <div hidden><select id="f-status">${Object.entries(ST).map(([k,v])=>`<o
   <div class="fld"><div class="cchips one" id="f-chips">${chipsHTML(recoColors(b),look(b).c)}<input type="color" id="f-color" value="${look(b).c}" style="width:46px;height:38px;padding:2px;min-height:0"></div></div>
   ${(()=>{const n=seriesBooks(b).filter(x=>x.id!==b.id).length;return n?`<label class="fld" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="f-sall" checked style="width:22px;height:22px"> 同じシリーズのほかの${n}冊にも同じ色を使う</label>`:''})()}`}`}
 function readForm(b){for(const k of ['title','author','publisher','pubdate','isbn','status','mode','memo','series','vol','doneAt']){const el=$('#f-'+k);if(el)b[k]=el.value.trim()}
+  const sr=$('#f-stars');if(sr){const r=+sr.dataset.r||0;if(r)b.rating=r;else delete b.rating}
   const kd=$('#f-kind');if(kd&&kd.value!==kindOf(b)){b.kind=kd.value;b.kindSrc='user'}
   if(!$('#f-color'))return void(b.isbn=normIsbn(b.isbn)||b.isbn);
   const c=$('#f-color').value,t=ink(c);const L0=look(b);
   if(c!==L0.c){if($('#f-sall')?.checked){S.seriesStyle=S.seriesStyle||{};S.seriesStyle[skey(b)]={c,t};for(const x of seriesBooks(b)){delete x.color;delete x.tcolor}delete b.color;delete b.tcolor}else{b.color=c;b.tcolor=t}}
   b.isbn=normIsbn(b.isbn)||b.isbn}
+/* 評価：読了の本に★1〜5。同じ★をもう一度押すと消える */
+document.addEventListener('click',e=>{const st=e.target.closest('[data-star]');if(!st)return;const box=st.parentElement;const i=+st.dataset.star;const r=+box.dataset.r===i?0:i;box.dataset.r=r;for(const x of box.children)x.classList.toggle('on',+x.dataset.star<=r)});
+document.addEventListener('change',e=>{if(e.target.id!=='f-status')return;const sr=$('#f-stars');if(sr)sr.hidden=e.target.value!=='done'});
 document.addEventListener('click',e=>{const ch=e.target.closest('[data-cc]');if(!ch)return;const box=ch.parentElement;for(const x of box.querySelectorAll('.cchip'))x.classList.toggle('on',x===ch);const inp=box.querySelector('input[type=color]');if(inp){inp.value=ch.dataset.cc;inp.dispatchEvent(new Event('input'))}});
 function photoChips(b,apply=true){photoColors(b.cover).then(cs=>{const box=$('#f-chips');if(!box||!cs.length)return;const inp=$('#f-color');const cur=apply?cs[0]:inp.value;box.innerHTML=chipsHTML(recoColors(b,cs),cur);box.append(inp);if(apply){inp.value=cs[0];toast('表紙の写真からおすすめの色を選びました')}})}
 function bindImg(b){
@@ -1197,7 +1203,7 @@ $('#helpBtn').onclick=()=>openPanel(`<button class="x" data-close>閉じる</but
   <li>本を長押しすると持ち上がります。そのまま好きな段・位置へ動かせます（パソコンはドラッグ）。</li>
   <li>同じ段にある同じシリーズは、まとめて巻数順に動きます。1冊だけ動かしたいときは「シリーズまとめて動かす」をオフにします。</li>
   <li>「まとめて選ぶ」で本をタップして選び「移動」を押すと、好きな場所・栞の棚・別の本棚へまとめて移せます。ほかに、巻数順に並べたり、色を変えたりできます。</li>
-  <li>本をタップすると詳細が開きます。「表紙を見せて飾る」にすると表紙が見える置き方になります。背表紙の色もここで変えられます（同じシリーズにまとめて使えます）。</li>
+  <li>本をタップすると詳細が開きます。読了の本は★で5段階の評価をつけられます（同じ★をもう一度押すと消えます）。「表紙を見せて飾る」にすると表紙が見える置き方になります。背表紙の色もここで変えられます（同じシリーズにまとめて使えます）。</li>
   <li>「読書中」「積読」「読みたい」にした本は、下のタブ「読書中」にあるそれぞれの棚へ自動で入ります。積読は横に寝かせて積み上がり、新しい本が一番上です（多い時は山の中を上下にスクロール）。3つの棚の間でドラッグすると、状態もその棚に合わせて変わります。読了にすると本棚の一番下の段の最後に移ります。</li>
   <li>本棚の右上の「…」から、本棚や段の追加、画像で保存、共有リンク、まとめて選ぶなどができます。データと使い方は右上の ⚙ にあります。</li>
   <li>背表紙の色は、タイトルの言葉（「海」なら青など）からおすすめの色が最初に選ばれます。本をタップして編集すると、おすすめの色から選び直せます。文字の色は背景に合わせて白か黒に自動で変わります。</li>
@@ -1275,7 +1281,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v89';let updAt=0;
+const APP_V='hondana-v90';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
