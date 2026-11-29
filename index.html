@@ -159,9 +159,8 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 .ttlbox{position:relative;min-width:0;display:flex}.ttl{color:var(--ink);font-size:24px;font-weight:900;letter-spacing:.02em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding:0 2px}
 #tabs button[data-c]{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;gap:0;min-width:0}
 #tabs button[data-c] small{font-size:10px;opacity:.75;font-weight:400}#tabs button[data-c] .tn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* 本棚の操作は「…」に隠さず、本棚の下にタブのように並べる */
-.shelfbar{display:flex;gap:6px;justify-content:center;max-width:1240px;margin:8px 0 0}.shelfbar button{flex:1 1 0;min-width:0;max-width:150px;min-height:34px;padding:4px 6px;font-size:12.5px;border-radius:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:600px){#shelfBar{position:fixed;left:10px;right:10px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:28;margin:0}}
+/* 本棚の操作（まとめて選ぶ・画像で保存・共有リンク）は⚙の横にアイコンで並べる */
+.shicons{display:flex;gap:6px}.shicons[hidden]{display:none}.shicons .more{display:inline-flex;align-items:center;justify-content:center;padding:8px}
 #findBtn{min-width:48px;min-height:44px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center}#findBtn[aria-pressed=true]{background:var(--ink);color:var(--wall)}
 #gearBtn{min-width:48px;min-height:44px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center}
 .ttlwrap .menu{left:0;right:auto}
@@ -194,7 +193,7 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
  :root{--k:.82}
  .spine .ti{letter-spacing:0}.spine .au{font-size:9px}
  #v-shelf>.note{font-size:12px;margin:0 0 8px}
- h1{font-size:21px;margin:0}header{gap:8px}header .pri{padding:8px 12px}header{gap:6px;flex-wrap:nowrap}.ttl{font-size:19px;letter-spacing:0}header .wide{display:none}.ttlwrap{flex:1 1 auto;margin-right:2px}#findBtn,#gearBtn,#caseMore{min-width:40px;min-height:40px;padding:4px 6px}header .pri{padding:8px 8px;font-size:13px}#caseMore{padding:4px 4px;min-width:28px}header .pri,#ioBtn,#helpBtn{padding:8px 9px;font-size:14px;white-space:nowrap}
+ h1{font-size:21px;margin:0}header{gap:8px}header .pri{padding:8px 12px}header{gap:6px;flex-wrap:nowrap}.ttl{font-size:19px;letter-spacing:0}header .wide{display:none}.ttlwrap{flex:1 1 auto;margin-right:2px}#findBtn,#gearBtn,.shicons .more{min-width:40px;min-height:40px;padding:4px 6px}header .pri{padding:8px 8px;font-size:13px}#caseMore{padding:4px 4px;min-width:28px}header .pri,#ioBtn,#helpBtn{padding:8px 9px;font-size:14px;white-space:nowrap}
  #seg{position:fixed;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:29;margin:0;box-shadow:0 6px 20px #0003}#v-news{padding-bottom:70px}
  #pgnav{position:fixed;left:14px;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:28;margin:0;height:44px}
  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;gap:0;flex-wrap:nowrap;background:var(--panel);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
@@ -277,7 +276,7 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 <header>
   <div class="mwrap gearwrap"><button id="gearBtn" class="more" aria-label="設定" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <div class="menu" id="gearMenu" hidden style="left:0;right:auto"><button id="actBtn">本の操作</button><button id="serDrag" aria-pressed="true">シリーズまとめて動かす</button><button id="caseDesign">デザイン</button><button id="ioBtn">データ</button><button id="helpBtn">使い方</button></div></div>
-  <div class="ttlwrap"><span class="ttlbox" hidden><span id="caseName" class="ttl"></span></span>
+  <div class="ttlwrap"><span class="ttlbox" hidden><span id="caseName" class="ttl"></span></span><span class="shicons" id="shIcons"><button id="selMode" class="more" aria-pressed="false" aria-label="まとめて選ぶ" title="まとめて選ぶ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button><button id="shotBtn" class="more" aria-label="画像で保存" title="画像で保存"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></svg></button><button id="linkBtn" class="more" aria-label="共有リンク" title="共有リンク"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button></span>
 
   </div>
   <nav class="tabs" id="tabs">
@@ -299,7 +298,6 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
     <div class="viewbar" id="viewBar" hidden><span id="viewTxt"></span><button id="viewOff">元の本棚に戻す</button></div>
     <div class="case" id="case"></div>
     <div class="pgnav" id="pgnav" hidden><button id="pgPrev" aria-label="前のページ">‹</button><input type="range" id="pgBar" min="0" max="1" step="1" value="0" aria-label="ページを選ぶ"><span id="pgNo"></span><button id="pgNext" aria-label="次のページ">›</button></div>
-    <div class="shelfbar" id="shelfBar"><button id="selMode" aria-pressed="false">まとめて選ぶ</button><button id="shotBtn">画像で保存</button><button id="linkBtn">共有リンク</button></div>
   </section>
 
   <section id="v-read" hidden>
@@ -554,7 +552,7 @@ function renderPages(c,zf){$('#case').dataset.theme=VIEW?'':(S.theme||'');$('#ro
   if(!zf&&el.clientWidth){const nb=el.getBoundingClientRect().bottom+2,h=el.getBoundingClientRect().height;
     if(nb>lim&&h>0){const z2=Math.max(.45,z*(h-(nb-lim))/h);if(z2<z-.005)renderPages(c,z2)}}}
 /* 本棚が使える下の端：スマホは下のタブの上まで、パソコンは画面の下まで */
-function shelfLimit(){const t=$('#tabs'),n=$('#pgnav'),sb=$('#shelfBar');if(getComputedStyle(sb).position==='fixed')return sb.getBoundingClientRect().top-6;if(getComputedStyle(n).position==='fixed')return n.getBoundingClientRect().top-8;return (getComputedStyle(t).position==='fixed'?t.getBoundingClientRect().top:innerHeight)-8-(n.offsetHeight+8)-(sb.offsetHeight+8)}
+function shelfLimit(){const t=$('#tabs'),n=$('#pgnav');if(getComputedStyle(n).position==='fixed')return n.getBoundingClientRect().top-8;return (getComputedStyle(t).position==='fixed'?t.getBoundingClientRect().top:innerHeight)-8-(n.offsetHeight+8)}
 function renderPgNav(){const n=$('#pgnav');n.hidden=false;const bar=$('#pgBar');bar.disabled=PAGES<2;bar.max=Math.max(1,PAGES-1);if(document.activeElement!==bar||!bar.matches(':active'))bar.value=PAGE;$('#pgNo').textContent=`${PAGE+1} / ${PAGES}`;$('#pgPrev').disabled=PAGE<=0;$('#pgNext').disabled=PAGE>=PAGES-1}
 function goPage(i){const el=$('#case');i=Math.max(0,Math.min(PAGES-1,i));if(i===PAGE&&Math.abs(el.scrollLeft-i*el.clientWidth)<2)return false;PAGE=i;el.scrollTo({left:i*el.clientWidth,behavior:'smooth'});renderPgNav();return true}
 $('#case').addEventListener('scroll',()=>{const el=$('#case');if(!el.clientWidth)return;const i=Math.round(el.scrollLeft/el.clientWidth);if(i!==PAGE){PAGE=i;renderPgNav()}},{passive:true});
@@ -1269,12 +1267,12 @@ $('#helpBtn').onclick=()=>openPanel(`<button class="x" data-close>閉じる</but
   <h3>本を並べる</h3><ul>
   <li>本を長押しすると持ち上がります。そのまま好きな段・位置へ動かせます（パソコンはドラッグ）。</li>
   <li>同じ段にある同じシリーズは、まとめて巻数順に動きます。1冊だけ動かしたいときは「シリーズまとめて動かす」をオフにします。</li>
-  <li>「まとめて選ぶ」で本をタップして選び「移動」を押すと、好きな場所・栞の棚へまとめて移せます。ほかに、巻数順に並べたり、色を変えたりできます。</li>
+  <li>「まとめて選ぶ」（手のアイコン）で本をタップして選び「移動」を押すと、好きな場所・栞の棚へまとめて移せます。ほかに、巻数順に並べたり、色を変えたりできます。</li>
   <li>本をタップすると詳細が開きます。読了の本は★で5段階の評価をつけられます（同じ★をもう一度押すと消えます）。「表紙を見せて飾る」にすると表紙が見える置き方になります。背表紙の色もここで変えられます（同じシリーズにまとめて使えます）。</li>
   <li>「読書中」「積読」「読みたい」にした本は、下のタブ「栞」にあるそれぞれの棚へ自動で入ります。積読は横に寝かせて積み上がり、新しい本が一番上です（多い時は山の中を上下にスクロール）。3つの棚の間でドラッグすると、状態もその棚に合わせて変わります。読了にすると本棚の一番下の段の最後に移ります。</li>
   <li>本棚は「小説」と「マンガ」の2つで、下のタブで切り替えます。</li>
   <li>それぞれの本棚の最初のページはBEST10です。読了の本をタップして「BEST10に入れる」で追加し、長押しで順位を並べ替えます。本は元の段にも残ります。2ページ目からは普通の段で、本ごとに表紙か背表紙かを選べます。</li>
-  <li>本棚の下のボタンで、まとめて選ぶ・画像で保存・共有リンクができます。⚙ には、本の操作・シリーズまとめて動かす・デザイン・データ・使い方があります。</li>
+  <li>⚙の横のアイコンで、まとめて選ぶ（手）・画像で保存（カメラ）・共有リンク（リンク）ができます。⚙ には、本の操作・シリーズまとめて動かす・デザイン・データ・使い方があります。</li>
   <li>背表紙の色は、タイトルの言葉（「海」なら青など）からおすすめの色が最初に選ばれます。本をタップして編集すると、おすすめの色から選び直せます。文字の色は背景に合わせて白か黒に自動で変わります。</li>
   <li>「蔵書を探す」で絞り込んだり並べ替えたりした本は、「本棚に並べて見る」で本棚に並べて見られます（著者順・出版社順なら著者・出版社ごとに段が分かれます）。上の「著者」「出版社」に切り替えると一覧から選べて、選んだ著者・出版社の本だけが並びます。「元の本棚に戻す」で元の並びに戻ります。並べて見ている間は本を動かせません。</li>
   <li>本棚は本のようにページになっていて、1ページに3段ずつ入ります。左右にスワイプするか、下のバーをスライドしてめくります。段に入りきらない本は次の段へ、3段目の続きは次のページへ続きます。本を長押しで持ったまま画面の左右の端へ持っていくと、ページがめくれます。</li>
@@ -1324,7 +1322,7 @@ bkTrack();renderBackupDot();setTimeout(bkRemind,1500);
 setTimeout(fillKinds,1500);
 /* ---- 画面切替 ---- */
 function renderAll(){renderShelf();renderList();renderNews();renderReco();renderBadge();if(SRCH)renderSearch()}
-function show(v){if(v==='shelf'||v==='list')scrollTo(0,0);$('#findBtn').setAttribute('aria-pressed',v==='list');for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.v===v&&(!b.dataset.c||b.dataset.c===S.cur));
+function show(v){if(v==='shelf'||v==='list')scrollTo(0,0);$('#shIcons').hidden=v!=='shelf';$('#findBtn').setAttribute('aria-pressed',v==='list');for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.v===v&&(!b.dataset.c||b.dataset.c===S.cur));
   for(const s of ['shelf','read','list','news'])$('#v-'+s).hidden=s!==v;if(v==='shelf'&&Math.abs($('#case').clientWidth-PW)>4)renderShelf();if(location.hash!=='#'+v&&!location.hash.startsWith('#view='))history.replaceState(null,'','#'+v);
   if(v==='list')fitGrid();
   if(v==='read')fitRead();
@@ -1352,7 +1350,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v103';let updAt=0;
+const APP_V='hondana-v104';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
