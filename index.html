@@ -865,7 +865,8 @@ function shrink(f,max=360,ratio=false){return new Promise(r=>{const img=new Imag
 
 function openBook(id){const b=S.books[id];if(!b)return;const tmp={...b};
   openPanel(`<button class="x" data-close>閉じる</button><h2>${esc(b.title)}</h2><p class="msg">場所：${esc(placeOf(id))}</p>${form(tmp)}
-   <div class="btns act"><button class="pri" id="bSave">保存</button><button id="bMove">別の本棚へ</button>${b.status==='done'?`<button id="bBest">${bestList().includes(id)?'ベスト10から外す':'ベスト10に入れる'}</button>`:''}<button id="bDel">削除</button></div>`);
+   ${b.status==='done'?`<div class="btns"><button id="bBest" style="flex:1;min-height:44px">${bestList().includes(id)?'ベスト10から外す':'ベスト10に入れる'}</button></div>`:''}
+   <div class="btns act"><button class="pri" id="bSave">保存</button><button id="bMove">別の本棚へ</button><button id="bDel">削除</button></div>`);
   bindImg(tmp);
   if($('#bBest'))$('#bBest').onclick=()=>{const L=bestList(),i=L.indexOf(id);if(i<0)return addBest(id);L.splice(i,1);save();renderShelf();closePanel();toast('ベスト10から外しました')};
   $('#bSave').onclick=()=>{readForm(tmp);S.books[id]=tmp;if(tmp.status!==b.status)placeByStatus(tmp);save();renderAll();closePanel();toast('保存しました')};
@@ -1353,7 +1354,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v97';let updAt=0;
+const APP_V='hondana-v98';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
