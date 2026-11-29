@@ -155,6 +155,7 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 .rel .wish{white-space:nowrap}.sbar{margin:0 0 8px}#smsg:empty{display:none}.sbar input{border-radius:999px;padding:9px 16px}.rel .acts{display:flex;flex-direction:column;gap:6px}.rel .acts button{white-space:nowrap}
 .rklinks{display:flex;flex-direction:column;gap:10px}.btnlink{display:block;text-align:center;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-weight:700;text-decoration:none}
 .ttlwrap{position:relative;display:flex;align-items:center;gap:4px;min-width:0;margin-right:8px}.ttlwrap .mwrap{position:static}
+@media(max-width:600px){.ttl.long{font-size:15px!important}}
 .ttlbox{position:relative;min-width:0;display:flex}.ttl{color:var(--ink);font-size:24px;font-weight:900;letter-spacing:.02em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding:0 2px}
 #caseSel{position:absolute;inset:0;opacity:0;width:100%;min-height:0;cursor:pointer}#caseSel:disabled{display:none}
 #caseName.multi{padding-right:18px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 6px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 0 center/6px 6px no-repeat}
@@ -395,6 +396,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 // 自分では1冊も登録していない（サンプルのまま）なら空の本棚にする
 if(!S||!S.cases||S.sample===true){S=emptyState();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(!S.cur||!S.cases.find(c=>c.id===S.cur))S.cur=S.cases[0].id;
+if(S.bestOn===true)S.bestOn='best';// 以前の版の「ベスト10」は小説ベスト10になる
 /* 読了日：読了ではない状態から読了になった時に今日の日付を入れる（自分で日付を入れた時はそのまま） */
 const PREV={},today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function trackDone(){for(const b of Object.values(S.books||{})){const p=PREV[b.id];if(b.status==='done'&&p&&p.s!=='done'&&(!b.doneAt||b.doneAt===p.d))b.doneAt=today();PREV[b.id]={s:b.status,d:b.doneAt}}}
@@ -403,17 +405,24 @@ const save=()=>{trackDone();bkTrack();try{localStorage.setItem(KEY,JSON.stringif
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 const curCase=()=>S.cases.find(c=>c.id===S.cur);
 /* ---- ベスト10：読了の本から10冊だけ選んで、表紙で順位順に飾る特別な本棚。本は元の本棚にも残る ---- */
-const BEST_N=10,isBest=()=>!!S.bestOn;
-function bestList(){S.best=(S.best||[]).filter(id=>S.books[id]?.status==='done');return S.best}
-const shelfName=()=>isBest()?'ベスト10':curCase().name;
-function setCase(id){if(id==='best')S.bestOn=true;else{S.bestOn=false;S.cur=id}}
-const caseIds=()=>['best',...S.cases.map(c=>c.id)],curId=()=>isBest()?'best':S.cur;
+/* 小説ベスト10（単行本・文庫）とマンガベスト10の2つ。本の種類で入る方が決まる */
+const BEST_N=10,BESTS={best:{key:'best',name:'小説ベスト10'},bestM:{key:'bestM',name:'マンガベスト10'}};
+const isBest=()=>!!S.bestOn,bestId=()=>S.bestOn==='bestM'?'bestM':'best',bestName=(k=bestId())=>BESTS[k].name;
+const bestOf=b=>kindOf(b)==='manga'?'bestM':'best';
+// 読了でなくなった本は外す。種類が違う本は、もう一方のベスト10へ移す（空きがあれば）
+function bestList(k=bestId()){for(const x of Object.keys(BESTS))S[x]=(S[x]||[]).filter(id=>S.books[id]?.status==='done');
+  for(const x of Object.keys(BESTS))for(const id of [...S[x]]){const t=bestOf(S.books[id]);if(t!==x){S[x].splice(S[x].indexOf(id),1);if(!S[t].includes(id)&&S[t].length<BEST_N)S[t].push(id)}}
+  return S[k]}
+const inBest=id=>Object.keys(BESTS).find(k=>bestList(k).includes(id));
+const shelfName=()=>isBest()?bestName():curCase().name;
+function setCase(id){if(BESTS[id])S.bestOn=id;else{S.bestOn=false;S.cur=id}}
+const caseIds=()=>[...Object.keys(BESTS),...S.cases.map(c=>c.id)],curId=()=>isBest()?bestId():S.cur;
 let BFH=150;// ベスト10の表紙の高さ（画面の幅に合わせる）
-function bestHTML(id){const i=S.best.indexOf(id);return bookHTML(id,'face',BFH).replace(/<\/div>$/,`<span class="rk r${i+1}">${i+1}</span></div>`)}
-function addBest(id){const L=bestList();if(L.includes(id))return;
-  if(L.length<BEST_N){L.push(id);save();renderShelf();return toast(`ベスト10の${L.length}位に入れました`)}
+function bestHTML(id){const i=S[bestId()].indexOf(id);return bookHTML(id,'face',BFH).replace(/<\/div>$/,`<span class="rk r${i+1}">${i+1}</span></div>`)}
+function addBest(id){const k=bestOf(S.books[id]),n=bestName(k),L=bestList(k);if(L.includes(id))return;
+  if(L.length<BEST_N){L.push(id);save();renderShelf();return toast(`${n}の${L.length}位に入れました`)}
   openPanel(`<button class="x" data-close>閉じる</button><h2>どの本と入れ替えますか</h2><div class="btns col" id="bstList">${L.map((x,i)=>`<button data-i="${i}">${i+1}位　${esc(S.books[x].title)}</button>`).join('')}</div>`);
-  $('#bstList').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i===undefined)return;L[+i]=id;save();renderShelf();closePanel();toast(`ベスト10の${+i+1}位に入れました`)}}
+  $('#bstList').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i===undefined)return;L[+i]=id;save();renderShelf();closePanel();toast(`${n}の${+i+1}位に入れました`)}}
 
 /* ---- シリーズと巻数（書名の末尾の数字・上中下から自動判定。詳細画面で直せる） ---- */
 const z2h=t=>String(t||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
@@ -513,11 +522,11 @@ function renderPages(c,zf){$('#case').dataset.theme=VIEW||isBest()?'':(c.theme||
   const lim=shelfLimit();const z=zf||Math.max(.45,Math.min(1,(lim-top-4)/(per*shH+(mob?8:14))));el.style.setProperty('--z',z.toFixed(3));
   const inner=W/z-(mob?12:28)-(mob?16:24)-8;
   const BM=isBest()&&!VIEW;if(BM)BFH=Math.max(90,Math.min(KH.book,(inner/4-16)/(.7*k)));// スマホでは1行に4冊ずつ並び、10冊が1ページに収まる
-  const rows=[];PROWS=[];const SRC=VIEW?VIEW.groups.map(([name,ids])=>({id:'view',name,books:ids.filter(id=>S.books[id])})).filter(g=>g.books.length):BM?[{id:'best',name:'ベスト10',books:bestList()}]:c.shelves;
+  const rows=[];PROWS=[];const SRC=VIEW?VIEW.groups.map(([name,ids])=>({id:'view',name,books:ids.filter(id=>S.books[id])})).filter(g=>g.books.length):BM?[{id:'best',name:bestName(),books:bestList()}]:c.shelves;
   for(const sh of SRC){const out=[[]];let w=0;for(const id of sh.books){const bw=bookW(id,k);if(w+bw>inner&&out.at(-1).length){out.push([]);w=0}out.at(-1).push(id);w+=bw}
     out.forEach((part,i)=>PROWS.push({name:sh.name+(i?'（つづき）':''),books:part}));
     out.forEach((part,i)=>rows.push(`<div class="shelf"><button class="sname" data-sid="${sh.id}" title="段の名前を変更・削除">${esc(sh.name)}${i?'<span class="pn">のつづき</span>':''}</button>
-      <div class="row" data-shelf="${sh.id}" data-next="${out[i+1]?.[0]||''}">${part.map(id=>BM?bestHTML(id):bookHTML(id)).join('')||`<span class="empty">${BM?'読了の本をタップして「ベスト10に入れる」':'ここに本をドラッグ'}</span>`}</div><div class="board"></div></div>`))}
+      <div class="row" data-shelf="${sh.id}" data-next="${out[i+1]?.[0]||''}">${part.map(id=>BM?bestHTML(id):bookHTML(id)).join('')||`<span class="empty">${BM?`読了の${bestId()==='bestM'?'マンガ':'本'}をタップして「${bestName()}に入れる」`:'ここに本をドラッグ'}</span>`}</div><div class="board"></div></div>`))}
   const pages=[];for(let g=0;g<rows.length;g+=per)pages.push(rows.slice(g,g+per).join(''));
   PAGES=pages.length;PAGE=Math.min(PAGE,PAGES-1);
   el.innerHTML=pages.map((h,i)=>`<div class="page" data-pg="${i}">${h}</div>`).join('');
@@ -544,8 +553,8 @@ function fitRead(){requestAnimationFrame(()=>{const v=$('#v-read');if(v.hidden)r
   const avail=h-18-(200*kw+12)-34-22;r.style.setProperty('--kr',Math.min(1,Math.max(.5,avail/172)).toFixed(3))})}
 addEventListener('resize',fitRead);
 function renderShelf(){fitRead();sweepTray();renderSampleBar();renderSerDrag();
-  $('#caseName').classList.add('multi');$('#caseName').textContent=shelfName();$('#caseSel').disabled=false;document.title=shelfName();
-  $('#caseSel').innerHTML=`<option value="best" ${isBest()?'selected':''}>ベスト10</option>`+S.cases.map(c=>`<option value="${c.id}" ${!isBest()&&c.id===S.cur?'selected':''}>${esc(c.name)}</option>`).join('');
+  $('#caseName').classList.add('multi');$('#caseName').classList.toggle('long',shelfName().length>6);$('#caseName').textContent=shelfName();$('#caseSel').disabled=false;document.title=shelfName();
+  $('#caseSel').innerHTML=Object.keys(BESTS).map(k=>`<option value="${k}" ${curId()===k?'selected':''}>${bestName(k)}</option>`).join('')+S.cases.map(c=>`<option value="${c.id}" ${!isBest()&&c.id===S.cur?'selected':''}>${esc(c.name)}</option>`).join('');
   for(const k of ['caseRen','caseDesign','caseDel','linkBtn','serDrag','selMode'])$('#'+k).hidden=isBest();if(isBest()&&SELMODE)$('#selClr').click();
   const c=curCase();
   renderPages(c);
@@ -660,7 +669,7 @@ async function shelfImage(c,shelves,best){const fc=b=>best||b.mode==='face';cons
   const imgs=await Promise.all(items.flat().map(async x=>{x.img=fc(x.b)?await coverImg(x.b):x.b.spine?await loadImg(x.b.spine,false):null}));
   const k=2,cv=document.createElement('canvas');cv.width=W*k;cv.height=Ht*k;const g=cv.getContext('2d');g.scale(k,k);
   let gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#6e4526');gr.addColorStop(.05,'#8a5a35');gr.addColorStop(.95,'#8a5a35');gr.addColorStop(1,'#6e4526');g.fillStyle=gr;g.fillRect(0,0,W,Ht);
-  g.fillStyle='#f6ecdf';g.font='700 20px "Hiragino Sans","Noto Sans JP",sans-serif';g.textBaseline='middle';g.textAlign='left';g.fillText(best?'ベスト10':c.name,PAD,TOP/2);
+  g.fillStyle='#f6ecdf';g.font='700 20px "Hiragino Sans","Noto Sans JP",sans-serif';g.textBaseline='middle';g.textAlign='left';g.fillText(c.name,PAD,TOP/2);
   g.font='13px sans-serif';g.textAlign='right';g.globalAlpha=.75;g.fillText(new Date().toLocaleDateString('ja-JP'),W-PAD,TOP/2);g.globalAlpha=1;
   shelves.forEach((s,ri)=>{const y0=TOP+ri*RH,inner=W-PAD*2;
     g.fillStyle='#2b1b10';g.fillRect(PAD,y0,inner,H+ROWP);
@@ -670,7 +679,7 @@ async function shelfImage(c,shelves,best){const fc=b=>best||b.mode==='face';cons
     for(const it of items[ri]){const {b,L}=it;
       if(fc(b)){const fx=x+6,fy=base-H;g.save();g.shadowColor='#000a';g.shadowBlur=10;g.shadowOffsetX=5;g.shadowOffsetY=3;g.fillStyle=L.c;g.fillRect(fx,fy,FW,H);g.restore();
         if(it.img){g.drawImage(it.img,fx,fy,FW,H)}else{g.fillStyle=L.t;g.font='700 14px "Hiragino Sans","Noto Sans JP",sans-serif';g.textAlign='left';g.textBaseline='top';wrapText(g,b.title,fx+9,fy+11,FW-18,18,4);g.font='11px sans-serif';g.textBaseline='bottom';wrapText(g,b.author,fx+9,fy+H-24,FW-18,13,2)}
-        if(best){const n=S.best.indexOf(b.id)+1;g.fillStyle=['#d4af37','#c4c8cc','#cd8a4a'][n-1]||'#f3e6d6';g.beginPath();g.arc(fx+4,fy+4,13,0,7);g.fill();g.fillStyle='#2b1b10';g.font='700 14px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,fx+4,fy+5)}}
+        if(best){const n=S[bestId()].indexOf(b.id)+1;g.fillStyle=['#d4af37','#c4c8cc','#cd8a4a'][n-1]||'#f3e6d6';g.beginPath();g.arc(fx+4,fy+4,13,0,7);g.fill();g.fillStyle='#2b1b10';g.font='700 14px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,fx+4,fy+5)}}
       else if(it.img){g.drawImage(it.img,x,base-H,it.w,H)}
       else{g.fillStyle=L.c;g.fillRect(x,base-H,it.w,H);g.fillStyle='#ffffff40';g.fillRect(x,base-H+6,it.w,2);g.fillRect(x,base-6,it.w,2);
         g.fillStyle='#ffffff30';g.fillRect(x,base-H,2,H);g.fillStyle='#00000040';g.fillRect(x+it.w-3,base-H,3,H);
@@ -680,7 +689,7 @@ async function shelfImage(c,shelves,best){const fc=b=>best||b.mode==='face';cons
     let bd=g.createLinearGradient(0,base,0,base+BOARD);bd.addColorStop(0,'#b07c4f');bd.addColorStop(.35,'#8a5a35');bd.addColorStop(1,'#6e4526');g.fillStyle=bd;g.fillRect(PAD-6,base,inner+12,BOARD)});
   return new Promise(ok=>cv.toBlob(ok,'image/png'))}
 let SHOTS=[];
-$('#shotBtn').onclick=async()=>{const c=isBest()?{name:'ベスト10'}:curCase(),best=isBest()&&!VIEW;if(!PROWS.some(r=>r.books.length))return toast('この本棚にはまだ本がありません');
+$('#shotBtn').onclick=async()=>{const c=isBest()?{name:bestName()}:curCase(),best=isBest()&&!VIEW;if(!PROWS.some(r=>r.books.length))return toast('この本棚にはまだ本がありません');
   openPanel(`<button class="x" data-close>閉じる</button><h2>本棚を画像にする</h2><p class="msg" id="shotMsg">画像を作っています…</p><div id="shotList"></div>`);
   SHOTS.forEach(x=>URL.revokeObjectURL(x.url));SHOTS=[];const rows=PROWS.slice(),n=Math.ceil(rows.length/3);// 画面の1ページ（3段）ごとに1枚
   for(let i=0;i<n;i++){const part=rows.slice(i*3,i*3+3);const blob=await shelfImage(c,part,best);if(!blob)continue;
@@ -865,10 +874,10 @@ function shrink(f,max=360,ratio=false){return new Promise(r=>{const img=new Imag
 
 function openBook(id){const b=S.books[id];if(!b)return;const tmp={...b};
   openPanel(`<button class="x" data-close>閉じる</button><h2>${esc(b.title)}</h2><p class="msg">場所：${esc(placeOf(id))}</p>${form(tmp)}
-   ${b.status==='done'?`<div class="btns"><button id="bBest" style="flex:1;min-height:44px">${bestList().includes(id)?'ベスト10から外す':'ベスト10に入れる'}</button></div>`:''}
+   ${b.status==='done'?`<div class="btns"><button id="bBest" style="flex:1;min-height:44px">${inBest(id)?bestName(inBest(id))+'から外す':bestName(bestOf(b))+'に入れる'}</button></div>`:''}
    <div class="btns act"><button class="pri" id="bSave">保存</button><button id="bMove">別の本棚へ</button><button id="bDel">削除</button></div>`);
   bindImg(tmp);
-  if($('#bBest'))$('#bBest').onclick=()=>{const L=bestList(),i=L.indexOf(id);if(i<0)return addBest(id);L.splice(i,1);save();renderShelf();closePanel();toast('ベスト10から外しました')};
+  if($('#bBest'))$('#bBest').onclick=()=>{const k=inBest(id);if(!k){closePanel();return addBest(id)}const L=bestList(k);L.splice(L.indexOf(id),1);save();renderShelf();closePanel();toast(bestName(k)+'から外しました')};
   $('#bSave').onclick=()=>{readForm(tmp);S.books[id]=tmp;if(tmp.status!==b.status)placeByStatus(tmp);save();renderAll();closePanel();toast('保存しました')};
   $('#bMove').onclick=()=>moveToCase([id]);
   $('#bDel').onclick=()=>confirmP(`「${b.title}」を蔵書から削除します。`,()=>{removeEverywhere(id);delete S.books[id];save();renderAll()});
@@ -1263,7 +1272,7 @@ $('#helpBtn').onclick=()=>openPanel(`<button class="x" data-close>閉じる</but
   <li>「まとめて選ぶ」で本をタップして選び「移動」を押すと、好きな場所・栞の棚・別の本棚へまとめて移せます。ほかに、巻数順に並べたり、色を変えたりできます。</li>
   <li>本をタップすると詳細が開きます。読了の本は★で5段階の評価をつけられます（同じ★をもう一度押すと消えます）。「表紙を見せて飾る」にすると表紙が見える置き方になります。背表紙の色もここで変えられます（同じシリーズにまとめて使えます）。</li>
   <li>「読書中」「積読」「読みたい」にした本は、下のタブ「読書中」にあるそれぞれの棚へ自動で入ります。積読は横に寝かせて積み上がり、新しい本が一番上です（多い時は山の中を上下にスクロール）。3つの棚の間でドラッグすると、状態もその棚に合わせて変わります。読了にすると本棚の一番下の段の最後に移ります。</li>
-  <li>本棚の切り替えの先頭にある「ベスト10」は、読了の本から好きな10冊を表紙で飾る本棚です。読了の本をタップして「ベスト10に入れる」で追加し、長押しで順位を並べ替えます。本は元の本棚にも残ります。</li>
+  <li>本棚の切り替えの先頭にある「小説ベスト10」「マンガベスト10」は、読了の本から好きな10冊を表紙で飾る本棚です。読了の本をタップして「ベスト10に入れる」で追加し（マンガはマンガベスト10、それ以外は小説ベスト10に入ります）、長押しで順位を並べ替えます。本は元の本棚にも残ります。</li>
   <li>本棚の右上の「…」から、本棚の追加、画像で保存、共有リンク、まとめて選ぶなどができます。データと使い方は右上の ⚙ にあります。</li>
   <li>背表紙の色は、タイトルの言葉（「海」なら青など）からおすすめの色が最初に選ばれます。本をタップして編集すると、おすすめの色から選び直せます。文字の色は背景に合わせて白か黒に自動で変わります。</li>
   <li>「蔵書を探す」で絞り込んだり並べ替えたりした本は、「本棚に並べて見る」で本棚に並べて見られます（著者順・出版社順なら著者・出版社ごとに段が分かれます）。上の「著者」「出版社」に切り替えると一覧から選べて、選んだ著者・出版社の本だけが並びます。「元の本棚に戻す」で元の並びに戻ります。並べて見ている間は本を動かせません。</li>
@@ -1295,7 +1304,7 @@ $('#ioBtn').onclick=()=>{openPanel(`<button class="x" data-close>閉じる</butt
 
 /* バックアップが30日以上ない時は歯車に小さな印 */
 /* バックアップのお知らせ：本の登録・移動などの変更を数え、前回の書き出しから14日たったか30回以上変えた時に、起動時に1回だけ知らせる */
-function bkSig(){let h=5381;const t=JSON.stringify(S.books,(k,v)=>(k==='cover'||k==='spine')&&typeof v==='string'?v.length:v)+JSON.stringify(S.cases.map(c=>c.shelves.map(x=>x.books)))+JSON.stringify(S.best||[]);for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h}
+function bkSig(){let h=5381;const t=JSON.stringify(S.books,(k,v)=>(k==='cover'||k==='spine')&&typeof v==='string'?v.length:v)+JSON.stringify(S.cases.map(c=>c.shelves.map(x=>x.books)))+JSON.stringify([S.best||[],S.bestM||[]]);for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h}
 function bkTrack(){if(!S.books||!S.cases)return;const g=bkSig();if(S.bkSig!==undefined&&S.bkSig!==g)S.bkN=(S.bkN||0)+1;S.bkSig=g}
 function bkDue(){const n=Object.keys(S.books).length;if(n<5||S.sample)return false;if(!S.lastBackup)return (S.bkN||0)>0;return (S.bkN||0)>0&&(Date.now()-S.lastBackup>14*864e5||S.bkN>=30)}
 async function backupNow(){const name='hondana-'+today()+'.json',data=JSON.stringify(S,null,1),f=new File([data],name,{type:'application/json'});
@@ -1340,7 +1349,7 @@ document.addEventListener('touchend',()=>{if(!PULL)return;const P=PULL;PULL=null
 function flashCase(){const c=curCase();let f=$('#caseFlash');if(!f){f=document.createElement('div');f.id='caseFlash';document.body.append(f)}
   f.textContent=shelfName();f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 function goCase(id){if(VIEW)$('#viewOff').click();setCase(id);PAGE=0;save();show('shelf');renderShelf();flashCase()}
-function pickCase(){openPanel(`<button class="x" data-close>閉じる</button><h2>本棚を選ぶ</h2><div class="btns col" id="pcList">${[['best','ベスト10'],...S.cases.map(c=>[c.id,c.name])].map(([id,n])=>`<button data-c="${id}"${id===curId()?' aria-pressed="true"':''}>${esc(n)}${id===curId()?'（表示中）':''}</button>`).join('')}</div>`);
+function pickCase(){openPanel(`<button class="x" data-close>閉じる</button><h2>本棚を選ぶ</h2><div class="btns col" id="pcList">${[...Object.keys(BESTS).map(k=>[k,bestName(k)]),...S.cases.map(c=>[c.id,c.name])].map(([id,n])=>`<button data-c="${id}"${id===curId()?' aria-pressed="true"':''}>${esc(n)}${id===curId()?'（表示中）':''}</button>`).join('')}</div>`);
   $('#pcList').onclick=e=>{const k=e.target.closest('[data-c]')?.dataset.c;if(!k)return;closePanel();goCase(k)}}
 let TAPT=0,LPT=null,LPDONE=false;const shelfTab=document.querySelector('#tabs [data-v=shelf]');
 shelfTab.addEventListener('pointerdown',()=>{LPDONE=false;clearTimeout(LPT);LPT=setTimeout(()=>{LPDONE=true;TAPT=0;navigator.vibrate?.(15);pickCase()},500)});
@@ -1354,7 +1363,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v98';let updAt=0;
+const APP_V='hondana-v99';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
