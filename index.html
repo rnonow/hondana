@@ -398,7 +398,7 @@ if(!S.cur||!S.cases.find(c=>c.id===S.cur))S.cur=S.cases[0].id;
 const PREV={},today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function trackDone(){for(const b of Object.values(S.books||{})){const p=PREV[b.id];if(b.status==='done'&&p&&p.s!=='done'&&(!b.doneAt||b.doneAt===p.d))b.doneAt=today();PREV[b.id]={s:b.status,d:b.doneAt}}}
 trackDone();
-const save=()=>{trackDone();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('この環境では保存できません')}};
+const save=()=>{trackDone();bkTrack();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('この環境では保存できません')}};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 const curCase=()=>S.cases.find(c=>c.id===S.cur);
 
@@ -1261,23 +1261,36 @@ $('#helpBtn').onclick=()=>openPanel(`<button class="x" data-close>閉じる</but
   <h3>データについて</h3><ul>
   <li>本のデータはこのiPhoneのSafariの中だけに保存されます。ほかの端末とは自動では同期しません。</li>
   <li>ホーム画面に追加したアプリと、Safariで開いたページは、データが別々です。どちらか一方を使ってください。</li>
-  <li>機種変更やバックアップのときは「データ」→「ファイルに書き出す」で保存し、新しい端末で「ファイルから読み込む」を使います。</li>
+  <li>機種変更やバックアップのときは「データ」→「ファイルに書き出す」で保存し、新しい端末で「ファイルから読み込む」を使います。しばらく保存していないと、開いた時にお知らせが出ます。</li>
   <li>表示が古いときは、ページを閉じて開き直すと新しい版になります。</li></ul></div>`);
 $('#ioBtn').onclick=()=>{openPanel(`<button class="x" data-close>閉じる</button><h2>データ</h2>
   <p class="msg">${S.lastBackup?`前回の書き出し：${new Date(S.lastBackup).toLocaleDateString('ja-JP')}`:'まだ書き出していません'}（${Object.keys(S.books).length}冊）</p>
   <div class="btns"><button class="pri" id="ex">ファイルに書き出す</button><button id="cp">JSONをコピー</button><button id="im">ファイルから読み込む</button><button id="clr">空にする</button></div>`);
   const json=()=>JSON.stringify(S,null,1);
-  $('#ex').onclick=async()=>{const name='hondana-'+today()+'.json',f=new File([json()],name,{type:'application/json'});
-    if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:name});S.lastBackup=Date.now();save();renderBackupDot();closePanel();toast('書き出しました。「ファイルに保存」で残せます');return}catch(e){if(e.name==='AbortError')return}}
-    S.lastBackup=Date.now();save();renderBackupDot();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json()],{type:'application/json'}));a.download='hondana-'+new Date().toISOString().slice(0,10)+'.json';a.click()}catch(e){toast('書き出しできない環境です。コピーを使ってください')}};
+  $('#ex').onclick=()=>backupNow();
   $('#cp').onclick=()=>navigator.clipboard.writeText(json()).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'));
   $('#im').onclick=()=>{const i=$('#jsonIn');i.value='';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!d.cases||!d.books)throw 0;confirmP(`今のデータ（${Object.keys(S.books).length}冊）を、このファイルの内容（${Object.keys(d.books).length}冊）に置き換えます。`,()=>{S=d;for(const k in PREV)delete PREV[k];trackDone();save();renderAll();renderBackupDot();toast('読み込みました')})}catch(e){toast('読み込めないファイルです')}};i.click()};
   $('#clr').onclick=()=>confirmP('すべての本と本棚を消して空にします。',()=>{S=emptyState();save();renderAll()});
 };
 
 /* バックアップが30日以上ない時は歯車に小さな印 */
-function renderBackupDot(){const n=Object.keys(S.books).length;$('#gearBtn').classList.toggle('dot',n>=5&&Date.now()-(S.lastBackup||0)>30*864e5);$('#ioBtn').classList.toggle('dot',$('#gearBtn').classList.contains('dot'))}
-renderBackupDot();
+/* バックアップのお知らせ：本の登録・移動などの変更を数え、前回の書き出しから14日たったか30回以上変えた時に、起動時に1回だけ知らせる */
+function bkSig(){let h=5381;const t=JSON.stringify(S.books,(k,v)=>(k==='cover'||k==='spine')&&typeof v==='string'?v.length:v)+JSON.stringify(S.cases.map(c=>c.shelves.map(x=>x.books)));for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h}
+function bkTrack(){if(!S.books||!S.cases)return;const g=bkSig();if(S.bkSig!==undefined&&S.bkSig!==g)S.bkN=(S.bkN||0)+1;S.bkSig=g}
+function bkDue(){const n=Object.keys(S.books).length;if(n<5||S.sample)return false;if(!S.lastBackup)return (S.bkN||0)>0;return (S.bkN||0)>0&&(Date.now()-S.lastBackup>14*864e5||S.bkN>=30)}
+async function backupNow(){const name='hondana-'+today()+'.json',data=JSON.stringify(S,null,1),f=new File([data],name,{type:'application/json'});
+  const done=m=>{S.lastBackup=Date.now();S.bkN=0;delete S.bkSnooze;save();renderBackupDot();closePanel();toast(m)};
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:name});return done('保存しました')}catch(e){if(e.name==='AbortError')return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click();done('保存しました')}catch(e){toast('保存できない環境です。「データ」のコピーを使ってください')}}
+function renderBackupDot(){const due=bkDue();$('#gearBtn').classList.toggle('dot',due);$('#ioBtn').classList.toggle('dot',due)}
+function bkRemind(){if(!bkDue()||Date.now()<(S.bkSnooze||0)||panel.classList.contains('open'))return;
+  const last=S.lastBackup?`前回は${Math.floor((Date.now()-S.lastBackup)/864e5)}日前です。`:'まだ一度も保存していません。';
+  openPanel(`<button class="x" data-close>閉じる</button><h2>バックアップ</h2><p class="msg">${last}ファイルに保存しておくと、機種変更やデータが消えた時も元に戻せます。</p>
+  <p class="msg" style="font-size:12.5px;opacity:.75">保存のときは「"ファイル"に保存」→「iCloud Drive」を選ぶと安心です。</p>
+  <div class="btns act"><button class="pri" id="bkGo">今すぐ保存</button><button id="bkLater">あとで</button></div>`);
+  $('#bkGo').onclick=()=>backupNow();
+  $('#bkLater').onclick=()=>{S.bkSnooze=Date.now()+3*864e5;save();closePanel()}}
+bkTrack();renderBackupDot();setTimeout(bkRemind,1500);
 setTimeout(fillKinds,1500);
 /* ---- 画面切替 ---- */
 function renderAll(){renderShelf();renderList();renderNews();renderReco();renderBadge();if(SRCH)renderSearch()}
@@ -1321,7 +1334,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v94';let updAt=0;
+const APP_V='hondana-v95';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
