@@ -608,7 +608,7 @@ $('#selSeries').onclick=()=>{if(!SEL.size)return toast('先にシリーズの本
 $('#selSort').onclick=()=>{if(SEL.size<2)return toast('2冊以上選んでください');
   const slots=[...S.cases.flatMap(c=>c.shelves.map(s=>s.id)),'tsun','reading','wish'];const sid=slots.find(x=>listOf(x).some(id=>SEL.has(id)));const at=listOf(sid).findIndex(id=>SEL.has(id));
   const ids=[...SEL].sort(byVol);for(const id of ids)removeEverywhere(id);listOf(sid).splice(at,0,...ids);save();renderShelf();toast('巻数順に並べました')};
-/* ---- 本棚を画像にする（3段ずつ1枚） ---- */
+/* ---- 本棚を画像にする（本棚ごとに1枚、4段以上は3段ずつ） ---- */
 const loadImg=(src,cors)=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;setTimeout(()=>ok(null),6000)});
 async function coverImg(b){if(b.cover)return loadImg(b.cover,!/^(data|blob):/.test(b.cover));const src=coverSrc(b);if(!src)return null;
   const i=await loadImg(src,true);return i&&i.naturalWidth>130?i:null}
@@ -662,18 +662,20 @@ async function shelfImage(c,shelves){const H=170,FW=Math.round(H*.7),PAD=24,ROWP
     let bd=g.createLinearGradient(0,base,0,base+BOARD);bd.addColorStop(0,'#b07c4f');bd.addColorStop(.35,'#8a5a35');bd.addColorStop(1,'#6e4526');g.fillStyle=bd;g.fillRect(PAD-6,base,inner+12,BOARD)});
   return new Promise(ok=>cv.toBlob(ok,'image/png'))}
 let SHOTS=[];
-$('#shotBtn').onclick=async()=>{const c=curCase();if(!c.shelves.some(s=>s.books.length))return toast('この本棚にはまだ本がありません');
+$('#shotBtn').onclick=async()=>{const cases=S.cases.filter(c=>c.shelves.some(s=>s.books.some(id=>S.books[id])));if(!cases.length)return toast('本棚にまだ本がありません');
+  cases.sort((a,b)=>(b.id===S.cur)-(a.id===S.cur));// 表示中の本棚を先頭に
   openPanel(`<button class="x" data-close>閉じる</button><h2>本棚を画像にする</h2><p class="msg" id="shotMsg">画像を作っています…</p><div id="shotList"></div>`);
-  SHOTS.forEach(x=>URL.revokeObjectURL(x.url));SHOTS=[];const n=Math.ceil(c.shelves.length/3);
-  for(let i=0;i<n;i++){const part=c.shelves.slice(i*3,i*3+3);const blob=await shelfImage(c,part);if(!blob)continue;
-    const name=`${c.name}${n>1?'_'+(i+1):''}.png`.replace(/[\\/:*?"<>|]/g,'_');SHOTS.push({blob,name,url:URL.createObjectURL(blob),label:part.map(s=>s.name).join('・')})}
+  SHOTS.forEach(x=>URL.revokeObjectURL(x.url));SHOTS=[];
+  for(const c of cases){const n=Math.ceil(c.shelves.length/3);// 本棚ごとに1枚（4段以上の本棚は3段ずつに分ける）
+    for(let i=0;i<n;i++){const part=c.shelves.slice(i*3,i*3+3);const blob=await shelfImage(c,part);if(!blob)continue;
+      const name=`${c.name}${n>1?'_'+(i+1):''}.png`.replace(/[\\/:*?"<>|]/g,'_');SHOTS.push({blob,name,url:URL.createObjectURL(blob),label:c.name+(n>1?`（${i+1}/${n}）`:'')})}}
   if(!$('#shotList'))return;
-  $('#shotMsg').textContent=SHOTS.length>1?`3段ずつ${SHOTS.length}枚の画像にしました。`:'画像にしました。';
+  $('#shotMsg').textContent=SHOTS.length>1?`本棚ごとに${SHOTS.length}枚の画像にしました。`:'画像にしました。';
   const canShare=navigator.canShare&&navigator.canShare({files:[new File([SHOTS[0].blob],SHOTS[0].name,{type:'image/png'})]});
   $('#shotList').innerHTML=`<div class="btns" style="margin:0 0 10px">${canShare?`<button class="pri" id="shotShare">写真に保存・送る${SHOTS.length>1?`（${SHOTS.length}枚）`:''}</button>`:''}<button id="shotDl">ダウンロード</button></div>`+
     SHOTS.map(x=>`<figure style="margin:0 0 14px"><img src="${x.url}" alt="${esc(x.label)}" style="width:100%;border-radius:6px;display:block"><figcaption class="note">${esc(x.label)}</figcaption></figure>`).join('');
   const files=()=>SHOTS.map(x=>new File([x.blob],x.name,{type:'image/png'}));
-  if($('#shotShare'))$('#shotShare').onclick=async()=>{try{await navigator.share({files:files(),title:c.name})}catch(e){if(e.name!=='AbortError')toast('共有できませんでした。画像を長押しして保存してください')}};
+  if($('#shotShare'))$('#shotShare').onclick=async()=>{try{await navigator.share({files:files(),title:'本棚'})}catch(e){if(e.name!=='AbortError')toast('共有できませんでした。画像を長押しして保存してください')}};
   $('#shotDl').onclick=()=>{for(const x of SHOTS){const a=document.createElement('a');a.href=x.url;a.download=x.name;document.body.append(a);a.click();a.remove()}}};
 /* ---- 共有リンク：本棚1つ分をURLの#以降に圧縮して入れる（サーバーには送られない）。開いた人は閲覧だけ ---- */
 const b64u={enc:u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
@@ -1235,7 +1237,7 @@ $('#helpBtn').onclick=()=>openPanel(`<button class="x" data-close>閉じる</but
   <li>「おすすめ」には、持っている本の著者の、まだ持っていない本が「小説・単行本」「小説・文庫」「マンガ」に分かれて出ます。「読みたい」を押すと読みたい棚に入ります。</li>
   <li>「ランキング」は楽天ブックスの売れている順です。最初に楽天の無料のIDを入れます：<br>① <a href="https://webservice.rakuten.co.jp/app/create" target="_blank" rel="noopener">楽天ウェブサービスのアプリ登録</a>を開き、楽天会員でログイン<br>② アプリケーション名は英数字（例：hondana）、アプリケーションURLは https://rnonow.github.io/hondana/ 、アプリケーションタイプは「Webアプリケーション」<br>③ 「許可されたWebサイト」に rnonow.github.io と入れる<br>④ APIアクセススコープは「楽天ブックスAPI」にチェック<br>⑤ 規約に同意して発行し、出てきた「アプリケーションID」と「アクセスキー」を選書→ランキングの欄に貼り付けて保存</li></ul>
   <h3>人に見せる</h3><ul>
-  <li>「画像で保存」：本棚を3段ずつ画像にして、写真に保存したりLINEで送ったりできます。</li>
+  <li>「画像で保存」：本棚ごとに1枚ずつ画像にして（4段以上ある本棚は3段ずつ）、写真に保存したりLINEで送ったりできます。</li>
   <li>「共有リンク」：今の本棚をリンクにして送れます。相手は見るだけで、変更はできません。リンクを知っている人なら誰でも見られるので、送る相手は選んでください。</li></ul>
   <h3>データについて</h3><ul>
   <li>本のデータはこのiPhoneのSafariの中だけに保存されます。ほかの端末とは自動では同期しません。</li>
