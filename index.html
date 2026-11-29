@@ -137,6 +137,7 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 .rel .d{font-size:12px;color:var(--mute)}
 .badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--acc);color:#fff;margin-left:6px}
 .badge.own{background:var(--ok)}
+#news .nh{font-size:13px;margin:10px 0 0;color:var(--mute)}#news .nh:first-child{margin-top:0}.rel .when{color:var(--acc)}
 .toast{position:fixed;left:50%;bottom:20px;translate:-50%;background:var(--ink);color:var(--wall);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
 .toast.on{opacity:1}
 .viewbar{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}.viewbar[hidden]{display:none}.viewbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.viewbar button{min-height:36px;padding:4px 12px;font-size:13px}
@@ -1054,13 +1055,20 @@ for(const id of ['#q','#fst','#sort'])$(id).addEventListener('input',renderList)
 /* ---- 新刊チェック ---- */
 /* ---- 新刊チェック：本棚のシリーズと著者から自動で ---- */
 const normKey=t=>z2h(t).toLowerCase().replace(/[\s　・.,:：!！?？『』「」()（）-]/g,'');
-function targets(){S.mute=S.mute||[];S.follows=S.follows||[];const mute=new Set(S.mute);const ser={},au={};
+/* ★評価の重み：★5は+3、★4は+2、★2は-2、★1は-3（1冊ごと）。★1〜2しかつけていない著者・シリーズは出さない */
+const auOf=b=>String(b.author||'').split('・').map(x=>x.trim()).filter(Boolean);
+const RW={5:3,4:2,3:0,2:-2,1:-3};
+function rateInfo(){const M={};const add=(k,r)=>{const x=M[k]??={sc:0,top:0,rated:0};x.sc+=1+(RW[r]||0);if(r){x.rated++;x.top=Math.max(x.top,r)}};
+  for(const b of Object.values(S.books)){const r=b.status==='done'&&b.rating||0;const k=new Set(auOf(b).map(a=>'a:'+normKey(a)));for(const x of k)add(x,r);const sr=seriesOf(b);if(sr)add('s:'+normKey(sr),r)}
+  return M}
+const isLow=x=>x&&x.rated&&x.top<=2;
+function targets(){S.mute=S.mute||[];S.follows=S.follows||[];const mute=new Set(S.mute);const ser={},au={};const R=rateInfo();
   for(const b of Object.values(S.books)){const sr=seriesOf(b),v=volOf(b);
     if(sr){const k='s:'+normKey(sr);ser[k]=ser[k]||{key:k,q:sr,type:'title',n:0,max:0,hasVol:false};ser[k].n++;ser[k].max=Math.max(ser[k].max,v);if(v)ser[k].hasVol=true}
     for(const a of String(b.author).split('・').map(x=>x.trim()).filter(Boolean)){const k='a:'+normKey(a);au[k]=au[k]||{key:k,q:a,type:'author',n:0};au[k].n++}}
-  const s1=Object.values(ser).filter(x=>x.hasVol||x.n>1),a1=Object.values(au);
+  const sc=x=>R[x.key]?.sc??x.n;const s1=Object.values(ser).filter(x=>(x.hasVol||x.n>1)&&!isLow(R[x.key])),a1=Object.values(au).filter(x=>!isLow(R[x.key]));
   const man=S.follows.map(f=>({key:(f.type==='author'?'a:':'s:')+normKey(f.q),q:f.q,type:f.type,n:99,max:0,manual:true}));
-  const all=[...man,...s1.sort((x,y)=>y.n-x.n),...a1.sort((x,y)=>y.n-x.n)];const seen=new Set();
+  const all=[...man,...s1.sort((x,y)=>sc(y)-sc(x)),...a1.sort((x,y)=>sc(y)-sc(x))];const seen=new Set();
   return all.filter(t=>!mute.has(t.key)&&!seen.has(t.key)&&seen.add(t.key)).slice(0,40)}
 let NEWS_RUN=false;
 async function checkNews(){if(NEWS_RUN)return;const T=targets();const m=$('#nmsg');m.className='msg';
@@ -1092,13 +1100,16 @@ function renderNews(){fitList();pruneNews();const N=NEWS_RUN&&NEWS_TMP?NEWS_TMP:
   $('#mutes').innerHTML=(S.mute||[]).map((k,i)=>`<button class="chip" data-um="${i}">${esc(k.slice(2))} <i>戻す</i></button>`).join('')||'<span class="note">なし</span>';
   $('#follows').innerHTML=(S.follows||[]).map((f,i)=>`<button class="chip" data-rm="${i}">${f.type==='author'?'著者':'シリーズ'}：${esc(f.q)} <i>×</i></button>`).join('');
   if(!NEWS_RUN&&N){m.className='msg'+(N.fail?' err':'');m.textContent=N.fail?'新刊情報に接続できませんでした。少し待って、一覧を下に引っぱってください':N.items.length?`${N.items.length}冊見つかりました（持っている本は除いています）`:'最近の新刊は見つかりませんでした'}
-  const items=N?.items||[];
-  $('#news').innerHTML=items.map((n,i)=>`<div class="rel">${faceHTML(n,100)}<div><b>${esc(n.title)}</b>${n.pubdate>today?'<span class="badge">発売予定</span>':''}
-    <div class="d">${esc(n.author)}・${esc(n.publisher)}・${esc(n.pubdate)}</div><div class="d">${esc(n.label)}　<button class="chip" style="min-height:30px;padding:2px 10px" data-mute="${i}">この${n.key[0]==='a'?'著者':'シリーズ'}を追わない</button></div></div>
-    <button data-n="${i}">追加</button></div>`).join('');}
+  const items=N?.items||[];const row=(n,i,up)=>`<div class="rel">${faceHTML(n,100)}<div><b>${esc(n.title)}</b>
+    <div class="d">${up?`<b class="when">${esc(fmtDay(n.pubdate))}発売</b>・`:''}${esc(n.author)}・${esc(n.publisher)}${up?'':'・'+esc(n.pubdate)}</div><div class="d">${esc(n.label)}　<button class="chip" style="min-height:30px;padding:2px 10px" data-mute="${i}">この${n.key[0]==='a'?'著者':'シリーズ'}を追わない</button></div></div>
+    <button data-n="${i}">${up?'読みたい':'追加'}</button></div>`;
+  // 発売予定（発売日が近い順）を上に、発売済み（新しい順）を下に
+  const ix=items.map((n,i)=>[n,i]),up=ix.filter(([n])=>n.pubdate>today).sort((a,b)=>a[0].pubdate.localeCompare(b[0].pubdate)),past=ix.filter(([n])=>!(n.pubdate>today));
+  $('#news').innerHTML=(up.length?'<h3 class="nh">発売予定</h3>'+up.map(([n,i])=>row(n,i,1)).join('')+(past.length?'<h3 class="nh">発売済み</h3>':''):'')+past.map(([n,i])=>row(n,i)).join('');}
+const fmtDay=d=>{const m=String(d).match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);if(!m)return d;const y=m[1]==String(new Date().getFullYear())?'':m[1]+'年';return y+(+m[2])+'月'+(m[3]?(+m[3])+'日':'')};
 $('#news').onclick=e=>{const src=NEWS_RUN&&NEWS_TMP?NEWS_TMP:S.news;const items=src?.items||[];const today=new Date().toISOString().slice(0,10);
   const mu=e.target.closest('[data-mute]');if(mu){const n=items[+mu.dataset.mute];S.mute=[...new Set([...(S.mute||[]),n.key])];for(let k=items.length-1;k>=0;k--)if(items[k].key===n.key)items.splice(k,1);save();renderNews();renderBadge();toast('次から追いません');return}
-  const b=e.target.closest('[data-n]');if(!b)return;const n=items[+b.dataset.n];const{key,label,...rest}=n;addBook({...rest,status:n.pubdate>today?'wish':'unread'})};
+  const b=e.target.closest('[data-n]');if(!b)return;const n=items[+b.dataset.n];const{key,label,...rest}=n;if(n.pubdate>today){addWish(rest);renderNews()}else addBook({...rest,status:'unread'})};
 /* ---- 選書：切り替え ---- */
 /* 選書：上のボタンなどは固定して、一覧の部分だけをスクロールさせる */
 function fitList(){requestAnimationFrame(()=>{if($('#v-news').hidden)return;const k=SRCH?'search':S.seg||'new';const L=$({new:'#news',reco:'#reco',rank:'#rank',search:'#sres'}[k]);if(!L)return;
@@ -1131,37 +1142,47 @@ $('#sq').addEventListener('input',()=>{if(!$('#sq').value.trim())endSearch()});
 $('#sres').onclick=e=>{const w=e.target.closest('[data-sw]'),a=e.target.closest('[data-sa]');
   if(w){addWish(SRES[+w.dataset.sw]);renderSearch()}else if(a)addBook({...SRES[+a.dataset.sa]})};
 /* ---- おすすめ：持っている本の著者の、まだ持っていない本 ---- */
-const recoStale=()=>!S.reco||Date.now()-S.reco.t>3*864e5||(S.reco.items||[]).some(x=>!x.cat);let RECO_RUN=false;
+const rateSig=()=>Object.values(S.books).filter(b=>b.rating&&b.status==='done').map(b=>b.id+b.rating).sort().join();
+const recoStale=()=>!S.reco||S.reco.v!==2||S.reco.sig!==rateSig()||Date.now()-S.reco.t>3*864e5||(S.reco.items||[]).some(x=>!x.cat);let RECO_RUN=false;
 /* 待ち時間の見える化：ボタンに「探しています 3/12」、細い進行バー、残り時間の目安 */
 function progress(btn,bar,msg,i,n,t0,what){const b=$(btn),pb=$(bar);if(i<0){b.classList.remove('busy');b.textContent=b.dataset.lab||b.textContent;pb.hidden=true;return}
   if(!b.dataset.lab)b.dataset.lab=b.textContent;b.classList.add('busy');b.textContent=`探しています ${i}/${n}`;pb.hidden=false;pb.firstChild.style.width=Math.round(i/n*100)+'%';
   const per=i>1?(Date.now()-t0)/(i-1):2500,left=Math.round(per*(n-i+1)/1000);$(msg).className='msg';$(msg).textContent=`${what}を探しています。${left>3?`あと${left<60?'約'+left+'秒':'約'+Math.ceil(left/60)+'分'}`:'もうすぐ終わります'}（見つかった本から下に出ます）`}
 let RECO_TMP=null,NEWS_TMP=null;
-async function checkReco(){if(RECO_RUN)return;const m=$('#rmsg');const mute=new Set(S.mute||[]);const cnt={};
-  for(const b of Object.values(S.books))for(const a of String(b.author).split('・').map(x=>x.trim()).filter(Boolean)){const k='a:'+normKey(a);if(!mute.has(k))(cnt[k]??={q:a,n:0,key:k}).n++}
-  const A=Object.values(cnt).sort((x,y)=>y.n-x.n).slice(0,10);if(!A.length){m.textContent='本を登録すると、その著者のほかの本をおすすめします';return}
+/* おすすめ：①持っているシリーズの続きの巻（★の高いシリーズ・冊数の多いシリーズから8つ）②よく読む著者（★の高い順に10人）の、まだ持っていない本 */
+async function checkReco(){if(RECO_RUN)return;const m=$('#rmsg');const mute=new Set(S.mute||[]);const R=rateInfo();const cnt={},ser={};
+  for(const b of Object.values(S.books)){for(const a of new Set(auOf(b))){const k='a:'+normKey(a);if(!mute.has(k))(cnt[k]??={q:a,n:0,key:k}).n++}
+    const sr=seriesOf(b),v=volOf(b);if(sr&&v){const k='s:'+normKey(sr);if(!mute.has(k)){const x=ser[k]??={q:sr,key:k,max:0,n:0,kind:kindOf(b)};x.n++;x.max=Math.max(x.max,v)}}}
+  const sc=x=>R[x.key]?.sc??x.n;
+  const A=Object.values(cnt).filter(x=>!isLow(R[x.key])).sort((x,y)=>sc(y)-sc(x)).slice(0,10),SR=Object.values(ser).filter(x=>!isLow(R[x.key])).sort((x,y)=>sc(y)-sc(x)).slice(0,8);
+  if(!A.length&&!SR.length){m.textContent='本を登録すると、その著者のほかの本やシリーズの続きをおすすめします';return}
   RECO_RUN=true;$('#rcheck').disabled=true;const owned=new Set(Object.values(S.books).map(b=>b.isbn).filter(Boolean));const ownSer=new Set(Object.values(S.books).map(skey));
   const hide=new Set(S.newsHide||[]);const newsI=new Set((S.news?.items||[]).map(x=>x.isbn));const seen=new Set();const out=[];let fail=0,i=0;
-  const t0=Date.now();RECO_TMP={t:Date.now(),items:out};
-  for(const a of A){progress('#rcheck','#rbar','#rmsg',++i,A.length,t0,`「${a.q}」の本`);
-    try{const bySer=new Map();for(const n of await ndl(`creator=${encodeURIComponent(a.q)}&cnt=80`)){
-        if(!n.cat||!n.isbn||owned.has(n.isbn)||hide.has(n.isbn)||newsI.has(n.isbn)||seen.has(n.isbn))continue;if(ownSer.has(skey(n)))continue;const k=n.cat+'|'+skey(n);
-        const p=bySer.get(k);if(!p||volOf(n)<volOf(p)||(volOf(n)===volOf(p)&&n.pubdate>p.pubdate))bySer.set(k,n)}
-      const L=[...bySer.values()].sort((x,y)=>String(y.pubdate).localeCompare(String(x.pubdate))).filter((n,_,A)=>A.filter(x=>x.cat===n.cat).indexOf(n)<5);
-      for(const n of L){seen.add(n.isbn);out.push({...n,key:a.key,label:`${a.q}の本を${a.n}冊持っています`})}renderReco()}catch(e){fail++}
-    await new Promise(r=>setTimeout(r,350))}
-  S.reco={t:Date.now(),items:out,fail:fail===A.length};save();RECO_RUN=false;RECO_TMP=null;progress('#rcheck','#rbar','#rmsg',-1);$('#rcheck').disabled=false;renderReco()}
+  const t0=Date.now();RECO_TMP={t:Date.now(),items:out};const J=[...SR.map(s=>({s})),...A.map(a=>({a}))];
+  const one=async({s,a})=>{progress('#rcheck','#rbar','#rmsg',++i,J.length,t0,s?`「${s.q}」の続き`:`「${a.q}」の本`);
+    try{if(s){let best=null;for(const n of await ndl(`title=${encodeURIComponent(s.q)}&cnt=60`)){
+          if(!n.isbn||owned.has(n.isbn)||hide.has(n.isbn)||normKey(seriesOf(n))!==normKey(s.q))continue;const v=volOf(n);if(!(v>s.max))continue;
+          if(!best||v<volOf(best))best=n}
+        if(best&&!seen.has(best.isbn)){seen.add(best.isbn);const r=R[s.key];out.push({...best,cat:best.cat||s.kind,ser:1,key:s.key,label:`シリーズの続き（${s.max}巻まで持っています${r?.top>=4?'・★'+r.top:''}）`})}}
+      else{const bySer=new Map();for(const n of await ndl(`creator=${encodeURIComponent(a.q)}&cnt=80`)){
+          if(!n.cat||!n.isbn||owned.has(n.isbn)||hide.has(n.isbn)||newsI.has(n.isbn)||seen.has(n.isbn))continue;if(ownSer.has(skey(n)))continue;const k=n.cat+'|'+skey(n);
+          const p=bySer.get(k);if(!p||volOf(n)<volOf(p)||(volOf(n)===volOf(p)&&n.pubdate>p.pubdate))bySer.set(k,n)}
+        const L=[...bySer.values()].sort((x,y)=>String(y.pubdate).localeCompare(String(x.pubdate))).filter((n,_,A)=>A.filter(x=>x.cat===n.cat).indexOf(n)<5);const r=R[a.key];
+        for(const n of L){if(seen.has(n.isbn))continue;seen.add(n.isbn);out.push({...n,key:a.key,ord:sc(a),label:r?.top>=4?`★${r.top}をつけた${a.q}の本`:`${a.q}の本を${a.n}冊持っています`})}}
+      renderReco()}catch(e){fail++}};
+  const Q=[...J];await Promise.all([0,1].map(async()=>{while(Q.length){await one(Q.shift());await new Promise(r=>setTimeout(r,350))}}));
+  S.reco={v:2,sig:rateSig(),t:Date.now(),items:out,fail:fail===J.length};save();RECO_RUN=false;RECO_TMP=null;progress('#rcheck','#rbar','#rmsg',-1);$('#rcheck').disabled=false;renderReco()}
 const RCAT=[['book','小説・単行本'],['bunko','小説・文庫'],['manga','マンガ']];
 $('#rcat').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.rcat=b.dataset.c;save();renderReco();$('#reco').scrollTop=0}};
 function renderReco(){fitList();const R0=RECO_RUN&&RECO_TMP?RECO_TMP:S.reco;const m=$('#rmsg');$('#rlast').textContent=R0&&!RECO_RUN?`最終確認：${new Date(R0.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:'';
   const owned=new Set(Object.values(S.books).map(b=>b.isbn).filter(Boolean));const all=(R0?.items||[]).filter(x=>!owned.has(x.isbn)&&!(S.mute||[]).includes(x.key));
   const cat=S.rcat||'book';$('#rcat').innerHTML=RCAT.map(([k,n])=>{const c=all.filter(x=>x.cat===k).length;return `<button data-c="${k}" aria-pressed="${k===cat}">${n}${c?`<small> ${c}</small>`:''}</button>`}).join('');
-  const items=all.filter(x=>x.cat===cat);
+  const items=all.map((x,i)=>[x,i]).filter(([x])=>x.cat===cat).sort((p,q)=>(q[0].ser||0)-(p[0].ser||0)||(q[0].ord||0)-(p[0].ord||0)||p[1]-q[1]).map(p=>p[0]);
   if(!RECO_RUN&&R0){m.className='msg'+(R0.fail?' err':'');m.textContent=R0.fail?'つながりませんでした。少し待って、一覧を下に引っぱってください':items.length?'':'この種類のおすすめは見つかりませんでした'}
   $('#reco').innerHTML=items.map(n=>`<div class="rel">${faceHTML(n,100)}<div><b>${esc(n.title)}</b><div class="d">${esc(n.author)}・${esc(n.publisher)}・${esc(n.pubdate)}</div>
-    <div class="d">${esc(n.label)}　<button class="chip" style="min-height:30px;padding:2px 10px" data-rmute="${esc(n.key)}">この著者は出さない</button></div></div>
+    <div class="d">${esc(n.label)}　<button class="chip" style="min-height:30px;padding:2px 10px" data-rmute="${esc(n.key)}">この${n.ser?'シリーズ':'著者'}は出さない</button></div></div>
     <button class="wish" data-ri="${esc(n.isbn)}">読みたい</button></div>`).join('')}
-$('#reco').onclick=e=>{const mu=e.target.closest('[data-rmute]');if(mu){S.mute=[...new Set([...(S.mute||[]),mu.dataset.rmute])];save();renderReco();toast('この著者は出しません');return}
+$('#reco').onclick=e=>{const mu=e.target.closest('[data-rmute]');if(mu){S.mute=[...new Set([...(S.mute||[]),mu.dataset.rmute])];save();renderReco();toast(mu.dataset.rmute[0]==='s'?'このシリーズは出しません':'この著者は出しません');return}
   const b=e.target.closest('[data-ri]');if(!b)return;const n=(S.reco?.items||[]).find(x=>x.isbn===b.dataset.ri);if(n){const{key,label,...rest}=n;addWish(rest);renderReco()}};
 $('#rcheck').onclick=()=>checkReco();
 /* ---- ランキング：楽天ブックス書籍検索API（売れている順）。IDとアクセスキーはこの端末の中だけに保存する ---- */
@@ -1229,9 +1250,10 @@ $('#helpBtn').onclick=()=>openPanel(`<button class="x" data-close>閉じる</but
   <li>本棚は本のようにページになっていて、1ページに3段ずつ入ります。左右にスワイプするか、下のバーをスライドしてめくります。段に入りきらない本は次の段へ、3段目の続きは次のページへ続きます。本を長押しで持ったまま画面の左右の端へ持っていくと、ページがめくれます。</li>
   <li>本棚は「本棚を追加」で増やせます。段に入りきらない本は自動で次の段へ続きます。</li></ul>
   <h3>選書（新刊・おすすめ）</h3><ul>
-  <li>本棚にある本のシリーズと著者から、新しく出た本と発売予定の本を自動で探します。</li>
+  <li>「新刊」は、本棚にある本のシリーズと著者から新しく出た本と発売予定の本を自動で探します。発売予定は一番上に、発売日が近い順に並びます。</li>
   <li>興味のないものは「この著者を追わない」などを押すと、次から出なくなります。</li>
-  <li>「おすすめ」には、持っている本の著者の、まだ持っていない本が「小説・単行本」「小説・文庫」「マンガ」に分かれて出ます。「読みたい」を押すと読みたい棚に入ります。</li>
+  <li>「単行本」「文庫」「マンガ」には、持っているシリーズの続きの巻（一番上）と、持っている本の著者のまだ持っていない本が出ます。「読みたい」を押すと読みたい棚に入ります。</li>
+  <li>読み終えた本につけた★も使います。★4〜5の著者・シリーズほど上に出て、★1〜2だけの著者・シリーズは出なくなります。</li>
   <li>「ランキング」は楽天ブックスの売れている順です。最初に楽天の無料のIDを入れます：<br>① <a href="https://webservice.rakuten.co.jp/app/create" target="_blank" rel="noopener">楽天ウェブサービスのアプリ登録</a>を開き、楽天会員でログイン<br>② アプリケーション名は英数字（例：hondana）、アプリケーションURLは https://rnonow.github.io/hondana/ 、アプリケーションタイプは「Webアプリケーション」<br>③ 「許可されたWebサイト」に rnonow.github.io と入れる<br>④ APIアクセススコープは「楽天ブックスAPI」にチェック<br>⑤ 規約に同意して発行し、出てきた「アプリケーションID」と「アクセスキー」を選書→ランキングの欄に貼り付けて保存</li></ul>
   <h3>人に見せる</h3><ul>
   <li>「画像で保存」：表示中の本棚を、画面のページと同じ3段ずつ画像にして、写真に保存したりLINEで送ったりできます。</li>
