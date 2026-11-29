@@ -281,7 +281,6 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
       <button id="selMode" aria-pressed="false">まとめて選ぶ</button>
       <button id="shotBtn">画像で保存</button>
       <button id="linkBtn">共有リンク</button>
-      <button id="caseRen">本棚の名前</button>
       <button id="caseDesign">デザイン</button>
       </div></div>
   </div>
@@ -577,7 +576,7 @@ function fitRead(){requestAnimationFrame(()=>{const v=$('#v-read');if(v.hidden)r
 addEventListener('resize',fitRead);
 function renderShelf(){fitRead();sweepTray();renderSampleBar();renderSerDrag();
   $('#caseName').classList.toggle('long',shelfName().length>6);$('#caseName').textContent=shelfName();document.title=shelfName();
-  for(const b of document.querySelectorAll('#tabs [data-c]')){const c=S.cases.find(x=>x.id===b.dataset.c);if(c)b.querySelector('.tn').textContent=c.name;b.setAttribute('aria-pressed',!$('#v-shelf').hidden&&b.dataset.c===S.cur)}
+  for(const b of document.querySelectorAll('#tabs [data-c]')){b.setAttribute('aria-pressed',!$('#v-shelf').hidden&&b.dataset.c===S.cur)}
   const c=curCase();
   renderPages(c);
   for(const [k,st,row,nEl,gEl,lab,emp] of [['reading','reading','#readRow','#readN','#readGather','読書中','「読書中」にした本がここに入ります'],['tsun','unread','#tsunRow','#tsunN','#tsunGather','積読','「積読」にした本が登録順にここに入ります'],['wish','wish','#wishRow','#wishN','#wishGather','読みたい','「読みたい」にした本がここに入ります']]){
@@ -823,7 +822,6 @@ document.addEventListener('keydown',e=>{const bk=e.target.closest?.('.bk');if(bk
 const DESIGNS={walnut:'ウォルナット',oak:'オーク',white:'白',black:'黒',blue:'紺'};
 $('#caseDesign').onclick=()=>{const c=S;openPanel(`<button class="x" data-close>閉じる</button><h2>デザイン（本棚と栞の部屋）</h2><div class="dsgn" id="dsList">${Object.entries(DESIGNS).map(([k,v])=>`<button data-d="${k}" aria-pressed="${(c.theme||'walnut')===k}"><i class="sw" data-theme="${k}"></i>${v}</button>`).join('')}</div>`);
   $('#dsList').onclick=e=>{const k=e.target.closest('[data-d]')?.dataset.d;if(!k)return;if(k==='walnut')delete c.theme;else c.theme=k;save();renderShelf();for(const x of $('#dsList').children)x.setAttribute('aria-pressed',x.dataset.d===k)}};
-$('#caseRen').onclick=()=>ask('本棚の名前',curCase().name,v=>{curCase().name=v.slice(0,8);save();renderShelf()});
 $('#case').addEventListener('click',e=>{const b=e.target.closest('.sname');if(!b||VIEW)return;const c=curCase();const s=c.shelves.find(x=>x.id===b.dataset.sid);if(!s)return;
   openPanel(`<button class="x" data-close>閉じる</button><h2>段の設定</h2><div class="fld"><label>段の名前</label><input id="sn" value="${esc(s.name)}"></div>
   <div class="btns act"><button class="pri" id="snOk">保存</button><button id="snDel">この段を削除</button></div>
@@ -1277,9 +1275,9 @@ $('#helpBtn').onclick=()=>openPanel(`<button class="x" data-close>閉じる</but
   <li>「まとめて選ぶ」で本をタップして選び「移動」を押すと、好きな場所・栞の棚へまとめて移せます。ほかに、巻数順に並べたり、色を変えたりできます。</li>
   <li>本をタップすると詳細が開きます。読了の本は★で5段階の評価をつけられます（同じ★をもう一度押すと消えます）。「表紙を見せて飾る」にすると表紙が見える置き方になります。背表紙の色もここで変えられます（同じシリーズにまとめて使えます）。</li>
   <li>「読書中」「積読」「読みたい」にした本は、下のタブ「栞」にあるそれぞれの棚へ自動で入ります。積読は横に寝かせて積み上がり、新しい本が一番上です（多い時は山の中を上下にスクロール）。3つの棚の間でドラッグすると、状態もその棚に合わせて変わります。読了にすると本棚の一番下の段の最後に移ります。</li>
-  <li>本棚は「小説」と「マンガ」の2つで、下のタブで切り替えます。名前は「…」の「本棚の名前」で変えられます（下のタブの名前が変わります）。</li>
+  <li>本棚は「小説」と「マンガ」の2つで、下のタブで切り替えます。</li>
   <li>それぞれの本棚の最初のページはBEST10です。読了の本をタップして「BEST10に入れる」で追加し、長押しで順位を並べ替えます。本は元の段にも残ります。2ページ目からは普通の段で、本ごとに表紙か背表紙かを選べます。</li>
-  <li>本棚の右上の右上の「…」には、まとめて選ぶ・画像で保存・共有リンク・本棚の名前・デザインがあります。⚙ には、本の操作・シリーズまとめて動かす・データ・使い方があります。</li>
+  <li>本棚の右上の右上の「…」には、まとめて選ぶ・画像で保存・共有リンク・デザインがあります。⚙ には、本の操作・シリーズまとめて動かす・データ・使い方があります。</li>
   <li>背表紙の色は、タイトルの言葉（「海」なら青など）からおすすめの色が最初に選ばれます。本をタップして編集すると、おすすめの色から選び直せます。文字の色は背景に合わせて白か黒に自動で変わります。</li>
   <li>「蔵書を探す」で絞り込んだり並べ替えたりした本は、「本棚に並べて見る」で本棚に並べて見られます（著者順・出版社順なら著者・出版社ごとに段が分かれます）。上の「著者」「出版社」に切り替えると一覧から選べて、選んだ著者・出版社の本だけが並びます。「元の本棚に戻す」で元の並びに戻ります。並べて見ている間は本を動かせません。</li>
   <li>本棚は本のようにページになっていて、1ページに3段ずつ入ります。左右にスワイプするか、下のバーをスライドしてめくります。段に入りきらない本は次の段へ、3段目の続きは次のページへ続きます。本を長押しで持ったまま画面の左右の端へ持っていくと、ページがめくれます。</li>
@@ -1357,7 +1355,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v101';let updAt=0;
+const APP_V='hondana-v102';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
@@ -1376,6 +1374,7 @@ if(!S.mig2){const nk=k=>k.replace(/[\s　・.,:：!！?？『』「」()（）\-
     st[k]={c,t};for(const b of L){delete b.color;delete b.tcolor}}
   S.mig2=true;save()}
 if(toTwoCases())save();
+for(const c of S.cases)c.name=CASES[c.id]||c.name;// 本棚の名前は固定
 // デザインは2つの本棚と栞の部屋で共通
 if(S.theme===undefined){S.theme=S.cases.find(c=>c.theme)?.theme||'';for(const c of S.cases)delete c.theme;save()}
 openViewer();
