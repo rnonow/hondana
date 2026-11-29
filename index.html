@@ -159,6 +159,7 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 .rel .wish{white-space:nowrap}.sbar{margin:0 0 8px}#smsg:empty{display:none}.sbar input{border-radius:999px;padding:9px 16px}.rel .acts{display:flex;flex-direction:column;gap:6px}.rel .acts button{white-space:nowrap}
 .rklinks{display:flex;flex-direction:column;gap:10px}.btnlink{display:block;text-align:center;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-weight:700;text-decoration:none}
 .ttlwrap{position:relative;display:flex;align-items:center;gap:4px;min-width:0;margin-right:8px}.ttlwrap .mwrap{position:static}
+@media(max-width:370px){#addBtn .lbl{display:none}#addBtn{font-size:20px!important;padding:6px 12px!important}#bellBtn,#findBtn,#gearBtn,.shicons .more{min-width:38px!important;padding:4px 4px!important}header{gap:5px!important}}
 @media(max-width:600px){.ttl.long{font-size:15px!important}}
 .ttlbox{position:relative;min-width:0;display:flex}.ttl{color:var(--ink);font-size:24px;font-weight:900;letter-spacing:.02em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding:0 2px}
 #tabs button[data-c]{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;gap:0;min-width:0}
@@ -169,6 +170,12 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 /* 本棚の操作（まとめて選ぶ・画像で保存・共有リンク）は⚙の横にアイコンで並べる */
 .shicons{display:flex;gap:6px}.shicons[hidden]{display:none}.shicons .more{display:inline-flex;align-items:center;justify-content:center;padding:8px}
 #findBtn{min-width:48px;min-height:44px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center}#findBtn[aria-pressed=true]{background:var(--ink);color:var(--wall)}
+/* お知らせ（ベル）：未読があると赤い点 */
+#bellBtn{position:relative;min-width:48px;min-height:44px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center}
+#bellBtn.unread::after{content:"";position:absolute;top:6px;right:7px;width:10px;height:10px;border-radius:50%;background:#e0362c;border:2px solid var(--panel)}
+.oshi{list-style:none;margin:0;padding:0}.oshi li{border-bottom:1px solid var(--line);padding:12px 2px}.oshi li:last-child{border-bottom:0}
+.oshi .d{font-size:12px;color:var(--mute)}.oshi .new{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#e0362c;border-radius:99px;padding:1px 7px;vertical-align:1px}
+.oshi h3{font-size:16px;margin:2px 0 4px}.oshi p{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap}
 #gearBtn{min-width:48px;min-height:44px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center}
 .ttlwrap .menu{left:0;right:auto}
 .mwrap{position:relative}.more{min-width:44px;font-size:18px;line-height:1;padding:8px 12px}
@@ -200,7 +207,7 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
  :root{--k:.82}
  .spine .ti{letter-spacing:0}.spine .au{font-size:9px}
  #v-shelf>.note{font-size:12px;margin:0 0 8px}
- h1{font-size:21px;margin:0}header{gap:8px}header .pri{padding:8px 12px}header{gap:6px;flex-wrap:nowrap}.ttl{font-size:19px;letter-spacing:0}header .wide{display:none}.ttlwrap{flex:1 1 auto;margin-right:2px}#findBtn,#gearBtn,.shicons .more{min-width:40px;min-height:40px;padding:4px 6px}header .pri{padding:8px 8px;font-size:13px}#caseMore{padding:4px 4px;min-width:28px}header .pri,#ioBtn,#helpBtn{padding:8px 9px;font-size:14px;white-space:nowrap}
+ h1{font-size:21px;margin:0}header{gap:8px}header .pri{padding:8px 12px}header{gap:6px;flex-wrap:nowrap}.ttl{font-size:19px;letter-spacing:0}header .wide{display:none}.ttlwrap{flex:1 1 auto;margin-right:2px}#findBtn,#gearBtn,#bellBtn,.shicons .more{min-width:40px;min-height:40px;padding:4px 6px}header .pri{padding:8px 8px;font-size:13px}#caseMore{padding:4px 4px;min-width:28px}header .pri,#ioBtn,#helpBtn{padding:8px 9px;font-size:14px;white-space:nowrap}
  #seg{position:fixed;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:29;margin:0;box-shadow:0 6px 20px #0003}#v-news{padding-bottom:70px}
  #pgnav{position:fixed;left:14px;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:28;margin:0;height:44px}
  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;gap:0;flex-wrap:nowrap;background:var(--panel);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
@@ -283,6 +290,7 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 <header>
   <div class="mwrap gearwrap"><button id="gearBtn" class="more" aria-label="設定" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <div class="menu" id="gearMenu" hidden style="left:0;right:auto"><button id="actBtn">本の操作</button><button id="serDrag" aria-pressed="true">シリーズまとめて動かす</button><button id="objBtn">置物を置く</button><button id="caseDesign">デザイン</button><button id="ioBtn">データ</button><button id="helpBtn">使い方</button></div></div>
+  <button id="bellBtn" class="more" aria-label="お知らせ" title="お知らせ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
   <div class="ttlwrap"><span class="ttlbox" hidden><span id="caseName" class="ttl"></span></span><span class="shicons" id="shIcons"><button id="shotBtn" class="more" aria-label="画像で保存" title="画像で保存"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></svg></button><button id="linkBtn" class="more" aria-label="共有リンク" title="共有リンク"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button></span><button id="findBtn" class="more" aria-label="蔵書を探す"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><span class="shicons shicons2"><button id="selMode" class="more" aria-pressed="false" aria-label="まとめて選ぶ" title="まとめて選ぶ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button></span>
 
   </div>
@@ -293,7 +301,7 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
     <button data-v="news" aria-pressed="false">選書</button>
   </nav>
   <span class="sp"></span>
-  <button class="pri" id="addBtn" aria-label="本を追加">＋ <span class="wide">本を</span>追加</button>
+  <button class="pri" id="addBtn" aria-label="本を追加">＋<span class="lbl"> <span class="wide">本を</span>追加</span></button>
 </header>
 
 <main>
@@ -1315,6 +1323,7 @@ $('#helpBtn').onclick=()=>openPanel(`<button class="x" data-close>閉じる</but
   <li>本棚は「小説」と「マンガ」の2つで、下のタブで切り替えます。</li>
   <li>それぞれの本棚の最初のページはBESTです。読了の本をタップして「BESTに入れる」で12冊まで追加でき、長押しで並べ替えられます。本は元の段にも残ります。2ページ目からは普通の段で、本ごとに表紙か背表紙かを選べます。</li>
   <li>⚙の「置物を置く」で、観葉植物や時計などの置物を段に飾れます（2ページ目から）。本と同じように長押しで動かせ、タップして「片付ける」で消せます。</li>
+  <li>⚙の右のベルで、アプリの大きな更新のお知らせが見られます（新しいお知らせがあると赤い点が付きます）。</li>
   <li>⚙の横のアイコンで、画像で保存（カメラ）・共有リンク（リンク）・まとめて選ぶ（手）ができます。⚙ には、本の操作・シリーズまとめて動かす・デザイン・データ・使い方があります。</li>
   <li>背表紙の色は、タイトルの言葉（「海」なら青など）からおすすめの色が最初に選ばれます。本をタップして編集すると、おすすめの色から選び直せます。文字の色は背景に合わせて白か黒に自動で変わります。</li>
   <li>「蔵書を探す」で絞り込んだり並べ替えたりした本は、「本棚に並べて見る」で本棚に並べて見られます（著者順・出版社順なら著者・出版社ごとに段が分かれます）。上の「著者」「出版社」に切り替えると一覧から選べて、選んだ著者・出版社の本だけが並びます。「元の本棚に戻す」で元の並びに戻ります。並べて見ている間は本を動かせません。</li>
@@ -1393,13 +1402,26 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v109';let updAt=0;
+const APP_V='hondana-v110';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
     const tried=sessionStorage.getItem('hondana.upd');
     if(auto&&tried!==v&&!panel.classList.contains('open')&&!D){sessionStorage.setItem('hondana.upd',v);location.reload();return}
     $('#updBar').hidden=false}catch(e){}}
+/* お知らせ：oshirase.txt（作者が書く）を読み、未読があればベルに赤い点。読んだかどうかはこの端末に保存 */
+const OSHI_KEY='hondana.oshirase';let OSHI=[],oshiAt=0;
+const oshiSeen=()=>{try{return JSON.parse(localStorage.getItem(OSHI_KEY))||[]}catch(e){return []}};
+const oshiId=o=>o.d+' '+o.t;
+function parseOshi(t){return t.replace(/\r/g,'').split(/\n-{3,}\s*\n/).map(b=>{const L=b.split('\n').filter(x=>!x.trim().startsWith('#'));while(L.length&&!L[0].trim())L.shift();if(!L.length)return null;
+  const m=L[0].trim().match(/^(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2})\s*(.*)$/);if(!m)return null;return{d:m[1].replace(/[\/.]/g,'-'),t:m[2].trim(),x:L.slice(1).join('\n').trim()}}).filter(Boolean)}
+function oshiMark(){const seen=new Set(oshiSeen());$('#bellBtn').classList.toggle('unread',OSHI.some(o=>!seen.has(oshiId(o))))}
+async function loadOshi(){if(Date.now()-oshiAt<60e3)return;oshiAt=Date.now();try{const r=await fetch('oshirase.txt?c='+Date.now(),{cache:'no-store'});if(r.ok){OSHI=parseOshi(await r.text());oshiMark()}}catch(e){}}
+$('#bellBtn').onclick=async()=>{for(const x of document.querySelectorAll('.menu'))x.hidden=true;if(!OSHI.length){oshiAt=0;await loadOshi()}
+  const seen=new Set(oshiSeen());
+  openPanel(`<button class="x" data-close>閉じる</button><h2>お知らせ</h2>${OSHI.length?`<ul class="oshi">${OSHI.map(o=>`<li><div class="d">${esc(o.d)}${seen.has(oshiId(o))?'':'<span class="new">NEW</span>'}</div><h3>${esc(o.t)}</h3>${o.x?`<p>${esc(o.x)}</p>`:''}</li>`).join('')}</ul>`:'<p class="note">お知らせはまだありません。</p>'}`);
+  try{localStorage.setItem(OSHI_KEY,JSON.stringify(OSHI.map(oshiId)))}catch(e){}oshiMark()};
+loadOshi();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadOshi()});
 $('#updGo').onclick=()=>{sessionStorage.removeItem('hondana.upd');location.reload()};
 checkUpdate(true);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(true)});
