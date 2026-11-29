@@ -150,7 +150,7 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 .seg{display:flex;gap:4px;background:var(--line);border-radius:12px;padding:4px;margin:0 0 14px}.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:40px;font-weight:700}
 .seg.sub{margin:0 0 10px;background:none;border:1px solid var(--line)}.seg.sub button{min-height:36px;font-size:14px}.seg small{font-weight:400;opacity:.7}
 .seg button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 4px #0002}
-.rel .wish{white-space:nowrap}
+.rel .wish{white-space:nowrap}.sbar{margin:0 0 8px}#smsg:empty{display:none}.sbar input{border-radius:999px;padding:9px 16px}.rel .acts{display:flex;flex-direction:column;gap:6px}.rel .acts button{white-space:nowrap}
 .rklinks{display:flex;flex-direction:column;gap:10px}.btnlink{display:block;text-align:center;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-weight:700;text-decoration:none}
 .ttlwrap{position:relative;display:flex;align-items:center;gap:4px;min-width:0;margin-right:8px}.ttlwrap .mwrap{position:static}
 .ttlbox{position:relative;min-width:0;display:flex}.ttl{color:var(--ink);font-size:24px;font-weight:900;letter-spacing:.02em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding:0 2px}
@@ -331,6 +331,8 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
   </section>
 
   <section id="v-news" class="sec" hidden>
+    <form id="sForm" class="sbar" action="javascript:void 0"><input id="sq" type="search" enterkeyhint="search" placeholder="すべての本から探す" aria-label="すべての本から探す" autocomplete="off"></form>
+    <div id="pSearch" hidden><p class="msg" id="smsg"></p><div id="sres"></div></div>
     <div class="seg" id="seg"><button data-p="new" aria-pressed="true">新刊</button><button data-p="book" aria-pressed="false">単行本</button><button data-p="bunko" aria-pressed="false">文庫</button><button data-p="manga" aria-pressed="false">マンガ</button><button data-p="rank" aria-pressed="false">ランキング</button></div>
     <div id="pReco" hidden>
       <div class="seg sub" id="rcat"></div>
@@ -864,6 +866,10 @@ async function lookup(isbn){
     if(v)return {title:[v.title,v.subtitle].filter(Boolean).join(' '),author:(v.authors||[]).join('・'),publisher:v.publisher||'',pubdate:v.publishedDate||'',cover:(v.imageLinks?.thumbnail||'').replace('http:','https:'),src:'Google Books'}}catch(e){}
   try{const r=await ndl('isbn='+isbn+'&cnt=5');const n=r.find(x=>x.isbn===isbn)||r[0];if(n)return {...n,isbn,src:'国立国会図書館サーチ'}}catch(e){}
   return null}
+/* キーワードで国立国会図書館サーチから探す（タイトルに入っている本を先に） */
+async function kwSearch(q,max=30){const seen=new Set();const e=encodeURIComponent(q);const [t1,t2]=await Promise.all([ndl('title='+e+'&cnt=40').catch(()=>[]),ndl('any='+e+'&cnt=60')]);
+  const words=q.toLowerCase().split(/[\s　]+/).filter(Boolean);const sc=n=>{const t=n.title.toLowerCase(),a=n.author.toLowerCase();return words.reduce((x,w)=>x+(t.includes(w)?3:0)+(a.includes(w)?2:0),0)+(t.startsWith(words[0])?2:0)};
+  return [...t1,...t2].filter(n=>n.isbn&&!seen.has(n.isbn)&&seen.add(n.isbn)).map((n,i)=>({n,i,s:sc(n)})).sort((x,y)=>y.s-x.s||x.i-y.i).map(x=>x.n).slice(0,max)}
 const obdAuthor=t=>{t=String(t||'').replace(/\s*(／|\/)?\s*(著|作|文|絵|訳|編)(?=\s|$)/g,' ').trim();return t.includes(',')?t.split(/\s+/).map(ndlName).filter(Boolean).join('・'):t.replace(/[／]/g,'・')};
 /* 国立国会図書館サーチ OpenSearch（新刊・発売予定も含む） */
 const ndlDate=d=>{d=String(d||'').trim();let m=d.match(/^(\d{4})[-.年](\d{1,2})(?:[-.月](\d{1,2}))?/);if(m)return [m[1],m[2].padStart(2,'0'),m[3]?.padStart(2,'0')].filter(Boolean).join('-');return d.slice(0,4)};
@@ -908,9 +914,7 @@ function addBook(pre){SER={list:[],on:new Set()};const b={id:uid(),isbn:'',title
   $('#scanBtn').onclick=()=>{primeSound();$('#lmsg').className='msg';$('#lmsg').textContent='本の裏表紙の「978」で始まるバーコードを枠に入れてください';scan(code=>{$('#isbn').value=code;go()})};
   if(pre?.autoscan)$('#scanBtn').click();
   const kwgo=async()=>{const q=$('#kw').value.trim();if(!q)return;const m=$('#lmsg'),box=$('#kres');m.className='msg';m.textContent='検索中…';box.innerHTML='';$('#kw').blur();
-    let list=[];try{const seen=new Set();const e=encodeURIComponent(q);const [t1,t2]=await Promise.all([ndl('title='+e+'&cnt=40').catch(()=>[]),ndl('any='+e+'&cnt=60')]);
-      const words=q.toLowerCase().split(/[\s　]+/).filter(Boolean);const sc=n=>{const t=n.title.toLowerCase(),a=n.author.toLowerCase();return words.reduce((x,w)=>x+(t.includes(w)?3:0)+(a.includes(w)?2:0),0)+(t.startsWith(words[0])?2:0)};
-      list=[...t1,...t2].filter(n=>n.isbn&&!seen.has(n.isbn)&&seen.add(n.isbn)).map((n,i)=>({n,i,s:sc(n)})).sort((x,y)=>y.s-x.s||x.i-y.i).map(x=>x.n).slice(0,30)}catch(e){m.textContent='検索できませんでした。少し待ってからもう一度お試しください。';m.classList.add('err');return}
+    let list=[];try{list=await kwSearch(q)}catch(e){m.textContent='検索できませんでした。少し待ってからもう一度お試しください。';m.classList.add('err');return}
     if(!list.length){m.textContent='見つかりませんでした。言葉を変えて試してください。';return}
     m.textContent=`${list.length}件見つかりました。登録したい本を選んでください。`;
     box.innerHTML=list.map((n,i)=>`<div class="rel">${faceHTML(n,84)}<div><b>${esc(n.title)}</b><div class="d">${esc(n.author)}・${esc(n.publisher)}・${esc(n.pubdate)}</div></div><button data-k="${i}">選ぶ</button></div>`).join('');
@@ -1098,20 +1102,35 @@ $('#news').onclick=e=>{const src=NEWS_RUN&&NEWS_TMP?NEWS_TMP:S.news;const items=
   const b=e.target.closest('[data-n]');if(!b)return;const n=items[+b.dataset.n];const{key,label,...rest}=n;addBook({...rest,status:n.pubdate>today?'wish':'unread'})};
 /* ---- 選書：切り替え ---- */
 /* 選書：上のボタンなどは固定して、一覧の部分だけをスクロールさせる */
-function fitList(){requestAnimationFrame(()=>{if($('#v-news').hidden)return;const k=S.seg||'new';const L=$({new:'#news',reco:'#reco',rank:'#rank'}[k]);if(!L)return;
-  for(const x of ['#news','#reco','#rank'])if($(x)!==L){$(x).style.maxHeight='';$(x).classList.remove('iscroll')}
+function fitList(){requestAnimationFrame(()=>{if($('#v-news').hidden)return;const k=SRCH?'search':S.seg||'new';const L=$({new:'#news',reco:'#reco',rank:'#rank',search:'#sres'}[k]);if(!L)return;
+  for(const x of ['#news','#reco','#rank','#sres'])if($(x)!==L){$(x).style.maxHeight='';$(x).classList.remove('iscroll')}
   const sg=$('#seg'),mob=getComputedStyle(sg).position==='fixed';let lim=mob?sg.getBoundingClientRect().top-10:innerHeight-sg.offsetHeight-40;
   if(k==='new'){const n=$('#nset');if(!n.open)lim-=n.offsetHeight+18;else{L.style.maxHeight='';L.classList.remove('iscroll');return}}
   if(k==='rank')lim-=$('#rankSet').offsetHeight;
   const top=L.getBoundingClientRect().top;L.classList.add('iscroll');L.style.maxHeight=Math.max(160,lim-top)+'px'})}
 addEventListener('resize',fitList);$('#nset').addEventListener('toggle',fitList);
-function showSeg(k){scrollTo(0,0);S.seg=k;const on=k==='reco'?(S.rcat||'book'):k;for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',b.dataset.p===on);
+function showSeg(k){scrollTo(0,0);S.seg=k;SRCH=false;$('#pSearch').hidden=true;const on=k==='reco'?(S.rcat||'book'):k;for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',b.dataset.p===on);
   $('#pNew').hidden=k!=='new';$('#pReco').hidden=k!=='reco';$('#pRank').hidden=k!=='rank';fitList();if(k==='reco'&&recoStale())checkReco();if(k==='rank')loadRank(S.rgen||'001')}
-$('#seg').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;if(RCAT.some(([k])=>k===p)){S.rcat=p;showSeg('reco');renderReco();$('#reco').scrollTop=0}else showSeg(p);save()};
+$('#seg').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;$('#sq').value='';if(RCAT.some(([k])=>k===p)){S.rcat=p;showSeg('reco');renderReco();$('#reco').scrollTop=0}else showSeg(p);save()};
 /* 「読みたい」に直接追加（読みたい棚へ入る） */
 function addWish(n){const owned=new Set(Object.values(S.books).map(b=>b.isbn).filter(Boolean));if(n.isbn&&owned.has(n.isbn))return toast('もう登録されています');
   const b={id:uid(),isbn:n.isbn||'',title:n.title||'',author:n.author||'',publisher:n.publisher||'',pubdate:n.pubdate||'',status:'wish',mode:'spine',memo:'',cover:n.cover||'',added:Date.now()};
   S.books[b.id]=b;placeByStatus(b);save();renderAll();toast(`「${b.title}」を読みたい棚に入れました`)}
+/* ---- 選書の検索：持っている本ではなく、すべての本（国立国会図書館サーチ）から探す ---- */
+let SRCH=false,SRES=[],SNO=0;
+async function runSearch(){const q=$('#sq').value.trim();if(!q)return endSearch();$('#sq').blur();SRCH=true;const no=++SNO;
+  for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',false);
+  $('#pNew').hidden=$('#pReco').hidden=$('#pRank').hidden=true;$('#pSearch').hidden=false;const m=$('#smsg');m.className='msg';m.textContent='探しています…';$('#sres').innerHTML='';fitList();
+  let L;try{L=await kwSearch(q,40)}catch(e){if(no!==SNO)return;m.className='msg err';m.textContent='つながりませんでした。少し待ってからもう一度お試しください';return}
+  if(no!==SNO||!SRCH)return;SRES=L;m.textContent=L.length?'':'見つかりませんでした。言葉を変えて試してください';renderSearch();$('#sres').scrollTop=0}
+function renderSearch(){const own=new Set(Object.values(S.books).map(b=>b.isbn).filter(Boolean));
+  $('#sres').innerHTML=SRES.map((n,i)=>`<div class="rel">${faceHTML(n,100)}<div><b>${esc(n.title)}</b><div class="d">${esc(n.author)}・${esc(n.publisher)}・${esc(n.pubdate)}</div></div>
+    ${own.has(n.isbn)?'<span class="note">登録済み</span>':`<div class="acts"><button class="wish" data-sw="${i}">読みたい</button><button data-sa="${i}">追加</button></div>`}</div>`).join('');fitList()}
+function endSearch(){SNO++;if(SRCH)showSeg(S.seg||'new')}
+$('#sForm').onsubmit=e=>{e.preventDefault();runSearch()};
+$('#sq').addEventListener('input',()=>{if(!$('#sq').value.trim())endSearch()});
+$('#sres').onclick=e=>{const w=e.target.closest('[data-sw]'),a=e.target.closest('[data-sa]');
+  if(w){addWish(SRES[+w.dataset.sw]);renderSearch()}else if(a)addBook({...SRES[+a.dataset.sa]})};
 /* ---- おすすめ：持っている本の著者の、まだ持っていない本 ---- */
 const recoStale=()=>!S.reco||Date.now()-S.reco.t>3*864e5||(S.reco.items||[]).some(x=>!x.cat);let RECO_RUN=false;
 /* 待ち時間の見える化：ボタンに「探しています 3/12」、細い進行バー、残り時間の目安 */
@@ -1240,7 +1259,7 @@ function renderBackupDot(){const n=Object.keys(S.books).length;$('#gearBtn').cla
 renderBackupDot();
 setTimeout(fillKinds,1500);
 /* ---- 画面切替 ---- */
-function renderAll(){renderShelf();renderList();renderNews();renderReco();renderBadge()}
+function renderAll(){renderShelf();renderList();renderNews();renderReco();renderBadge();if(SRCH)renderSearch()}
 function show(v){if(v==='shelf'||v==='list')scrollTo(0,0);$('#caseMore').hidden=v!=='shelf';$('#findBtn').setAttribute('aria-pressed',v==='list');for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.v===v);
   for(const s of ['shelf','read','list','news'])$('#v-'+s).hidden=s!==v;if(v==='shelf'&&Math.abs($('#case').clientWidth-PW)>4)renderShelf();if(location.hash!=='#'+v&&!location.hash.startsWith('#view='))history.replaceState(null,'','#'+v);
   if(v==='list')fitGrid();
@@ -1254,7 +1273,7 @@ document.addEventListener('touchmove',e=>{if(D?.on||e.touches.length>1)return;if
   const el=document.scrollingElement;const nl=!$('#v-list').hidden||!$('#v-read').hidden||!$('#v-news').hidden&&$('#v-news .iscroll')&&!$('#nset').open&&!$('#rankSet details[open]');if(!$('#v-shelf').hidden||nl||el.scrollHeight<=innerHeight+2)e.preventDefault()},{passive:false});
 /* 選書：一覧の一番上でさらに下へ引っぱると更新（引っぱって更新） */
 let PULL=null;
-document.addEventListener('touchstart',e=>{PULL=null;if($('#v-news').hidden||e.touches.length>1)return;const k=S.seg||'new';
+document.addEventListener('touchstart',e=>{PULL=null;if($('#v-news').hidden||SRCH||e.touches.length>1)return;const k=S.seg||'new';
   if(e.target.closest('#nset,#rankSet,.seg,button,input,select,a'))return;const L=$({new:'#news',reco:'#reco',rank:'#rank'}[k]);if(!L||L.scrollTop>0)return;
   if(e.target.closest('#tabs,header,.panel'))return;PULL={k,y:e.touches[0].clientY,x:e.touches[0].clientX,d:0,el:$({new:'#ptrNew',reco:'#ptrReco',rank:'#ptrRank'}[k])}},{passive:true});
 document.addEventListener('touchmove',e=>{if(!PULL)return;const t=e.touches[0],dy=t.clientY-PULL.y;const L=$({new:'#news',reco:'#reco',rank:'#rank'}[PULL.k]);
@@ -1281,7 +1300,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v90';let updAt=0;
+const APP_V='hondana-v91';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
