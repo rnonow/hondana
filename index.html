@@ -159,6 +159,9 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 .ttlbox{position:relative;min-width:0;display:flex}.ttl{color:var(--ink);font-size:24px;font-weight:900;letter-spacing:.02em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding:0 2px}
 #tabs button[data-c]{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;gap:0;min-width:0}
 #tabs button[data-c] small{font-size:10px;opacity:.75;font-weight:400}#tabs button[data-c] .tn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 画像で保存：保存する画像を選ぶ */
+.shotf{position:relative;margin:0 0 14px;cursor:pointer}.shotf img{width:100%;border-radius:6px;display:block;opacity:.4;transition:opacity .15s}.shotf.on img{opacity:1}
+.shotf .ck{position:absolute;top:34px;right:8px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#0006;color:transparent;font:700 17px/26px sans-serif;text-align:center;box-shadow:0 1px 4px #0006}.shotf.on .ck{background:var(--acc);color:#fff}
 /* 本棚の操作（まとめて選ぶ・画像で保存・共有リンク）は⚙の横にアイコンで並べる */
 .shicons{display:flex;gap:6px}.shicons[hidden]{display:none}.shicons .more{display:inline-flex;align-items:center;justify-content:center;padding:8px}
 #findBtn{min-width:48px;min-height:44px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center}#findBtn[aria-pressed=true]{background:var(--ink);color:var(--wall)}
@@ -276,7 +279,7 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 <header>
   <div class="mwrap gearwrap"><button id="gearBtn" class="more" aria-label="設定" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <div class="menu" id="gearMenu" hidden style="left:0;right:auto"><button id="actBtn">本の操作</button><button id="serDrag" aria-pressed="true">シリーズまとめて動かす</button><button id="caseDesign">デザイン</button><button id="ioBtn">データ</button><button id="helpBtn">使い方</button></div></div>
-  <div class="ttlwrap"><span class="ttlbox" hidden><span id="caseName" class="ttl"></span></span><span class="shicons" id="shIcons"><button id="shotBtn" class="more" aria-label="画像で保存" title="画像で保存"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></svg></button><button id="linkBtn" class="more" aria-label="共有リンク" title="共有リンク"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button><button id="selMode" class="more" aria-pressed="false" aria-label="まとめて選ぶ" title="まとめて選ぶ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button></span>
+  <div class="ttlwrap"><span class="ttlbox" hidden><span id="caseName" class="ttl"></span></span><span class="shicons" id="shIcons"><button id="shotBtn" class="more" aria-label="画像で保存" title="画像で保存"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></svg></button><button id="linkBtn" class="more" aria-label="共有リンク" title="共有リンク"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button></span><button id="findBtn" class="more" aria-label="蔵書を探す"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><span class="shicons shicons2"><button id="selMode" class="more" aria-pressed="false" aria-label="まとめて選ぶ" title="まとめて選ぶ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button></span>
 
   </div>
   <nav class="tabs" id="tabs">
@@ -287,7 +290,6 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
   </nav>
   <span class="sp"></span>
   <button class="pri" id="addBtn" aria-label="本を追加">＋ <span class="wide">本を</span>追加</button>
-  <button id="findBtn" class="more" aria-label="蔵書を探す"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
 </header>
 
 <main>
@@ -697,13 +699,17 @@ $('#shotBtn').onclick=async()=>{const c=curCase();if(!PROWS.some(p=>p.rows.some(
   for(let i=0;i<n;i++){const blob=await shelfImage(P[i].best?{name:bestName()}:c,P[i].rows,P[i].best);if(!blob)continue;
     const name=`${c.name}${P[i].best?'_BEST':n>1?'_'+(i+1):''}.png`.replace(/[\\/:*?"<>|]/g,'_');SHOTS.push({blob,name,url:URL.createObjectURL(blob),label:P[i].best?bestName():n>1?`${i+1}ページ目`:c.name})}
   if(!$('#shotList'))return;
-  $('#shotMsg').textContent=SHOTS.length>1?`1ページずつ${SHOTS.length}枚の画像にしました。`:'画像にしました。';
+  // 画像をタップして、保存・送るものだけを選べる（最初は全部選択）
+  for(const x of SHOTS)x.on=true;const on=()=>SHOTS.filter(x=>x.on);
+  $('#shotMsg').textContent=SHOTS.length>1?`1ページずつ${SHOTS.length}枚の画像にしました。保存しない画像はタップして外せます。`:'画像にしました。';
   const canShare=navigator.canShare&&navigator.canShare({files:[new File([SHOTS[0].blob],SHOTS[0].name,{type:'image/png'})]});
-  $('#shotList').innerHTML=`<div class="btns" style="margin:0 0 10px">${canShare?`<button class="pri" id="shotShare">写真に保存・送る${SHOTS.length>1?`（${SHOTS.length}枚）`:''}</button>`:''}<button id="shotDl">ダウンロード</button></div>`+
-    SHOTS.map(x=>`<figure style="margin:0 0 14px"><img src="${x.url}" alt="${esc(x.label)}" style="width:100%;border-radius:6px;display:block"><figcaption class="note">${esc(x.label)}</figcaption></figure>`).join('');
-  const files=()=>SHOTS.map(x=>new File([x.blob],x.name,{type:'image/png'}));
+  $('#shotList').innerHTML=SHOTS.map((x,i)=>`<figure class="shotf on" data-si="${i}"><figcaption class="note">${esc(x.label)}</figcaption><img src="${x.url}" alt="${esc(x.label)}"><span class="ck" aria-hidden="true">✓</span></figure>`).join('')+
+    `<div class="btns act">${canShare?`<button class="pri" id="shotShare"></button>`:''}<button id="shotDl"></button></div>`;
+  const upd=()=>{const n=on().length,t=SHOTS.length>1?`（${n}枚）`:'';if($('#shotShare')){$('#shotShare').textContent='写真に保存・送る'+t;$('#shotShare').disabled=!n}$('#shotDl').textContent='ダウンロード'+(canShare?'':t);$('#shotDl').disabled=!n};upd();
+  if(SHOTS.length>1)$('#shotList').onclick=e=>{const f=e.target.closest('[data-si]');if(!f)return;const x=SHOTS[+f.dataset.si];x.on=!x.on;f.classList.toggle('on',x.on);upd()};
+  const files=()=>on().map(x=>new File([x.blob],x.name,{type:'image/png'}));
   if($('#shotShare'))$('#shotShare').onclick=async()=>{try{await navigator.share({files:files(),title:c.name})}catch(e){if(e.name!=='AbortError')toast('共有できませんでした。画像を長押しして保存してください')}};
-  $('#shotDl').onclick=()=>{for(const x of SHOTS){const a=document.createElement('a');a.href=x.url;a.download=x.name;document.body.append(a);a.click();a.remove()}}};
+  $('#shotDl').onclick=()=>{for(const x of on()){const a=document.createElement('a');a.href=x.url;a.download=x.name;document.body.append(a);a.click();a.remove()}}};
 /* ---- 共有リンク：本棚1つ分をURLの#以降に圧縮して入れる（サーバーには送られない）。開いた人は閲覧だけ ---- */
 const b64u={enc:u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
   dec:t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
@@ -1284,7 +1290,7 @@ $('#helpBtn').onclick=()=>openPanel(`<button class="x" data-close>閉じる</but
   <li>読み終えた本につけた★も使います。★4〜5の著者・シリーズほど上に出て、★1〜2だけの著者・シリーズは出なくなります。</li>
   <li>「ランキング」は楽天ブックスの売れている順です。最初に楽天の無料のIDを入れます：<br>① <a href="https://webservice.rakuten.co.jp/app/create" target="_blank" rel="noopener">楽天ウェブサービスのアプリ登録</a>を開き、楽天会員でログイン<br>② アプリケーション名は英数字（例：hondana）、アプリケーションURLは https://rnonow.github.io/hondana/ 、アプリケーションタイプは「Webアプリケーション」<br>③ 「許可されたWebサイト」に rnonow.github.io と入れる<br>④ APIアクセススコープは「楽天ブックスAPI」にチェック<br>⑤ 規約に同意して発行し、出てきた「アプリケーションID」と「アクセスキー」を選書→ランキングの欄に貼り付けて保存</li></ul>
   <h3>人に見せる</h3><ul>
-  <li>「画像で保存」：表示中の本棚を、画面と同じ1ページずつ（BESTは1枚）画像にして、写真に保存したりLINEで送ったりできます。</li>
+  <li>「画像で保存」：表示中の本棚を、画面と同じ1ページずつ（BESTは1枚）画像にして（いらないページはタップで外せます）、写真に保存したりLINEで送ったりできます。</li>
   <li>「共有リンク」：今の本棚をリンクにして送れます。相手は見るだけで、変更はできません。リンクを知っている人なら誰でも見られるので、送る相手は選んでください。</li></ul>
   <h3>データについて</h3><ul>
   <li>本のデータはこのiPhoneのSafariの中だけに保存されます。ほかの端末とは自動では同期しません。</li>
@@ -1322,7 +1328,7 @@ bkTrack();renderBackupDot();setTimeout(bkRemind,1500);
 setTimeout(fillKinds,1500);
 /* ---- 画面切替 ---- */
 function renderAll(){renderShelf();renderList();renderNews();renderReco();renderBadge();if(SRCH)renderSearch()}
-function show(v){if(v==='shelf'||v==='list')scrollTo(0,0);$('#shIcons').hidden=v!=='shelf';$('#findBtn').setAttribute('aria-pressed',v==='list');for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.v===v&&(!b.dataset.c||b.dataset.c===S.cur));
+function show(v){if(v==='shelf'||v==='list')scrollTo(0,0);for(const x of document.querySelectorAll('.shicons'))x.hidden=v!=='shelf';$('#findBtn').setAttribute('aria-pressed',v==='list');for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.v===v&&(!b.dataset.c||b.dataset.c===S.cur));
   for(const s of ['shelf','read','list','news'])$('#v-'+s).hidden=s!==v;if(v==='shelf'&&Math.abs($('#case').clientWidth-PW)>4)renderShelf();if(location.hash!=='#'+v&&!location.hash.startsWith('#view='))history.replaceState(null,'','#'+v);
   if(v==='list')fitGrid();
   if(v==='read')fitRead();
@@ -1350,7 +1356,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v106';let updAt=0;
+const APP_V='hondana-v107';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
