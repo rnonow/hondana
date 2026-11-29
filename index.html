@@ -157,9 +157,9 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 .ttlwrap{position:relative;display:flex;align-items:center;gap:4px;min-width:0;margin-right:8px}.ttlwrap .mwrap{position:static}
 @media(max-width:600px){.ttl.long{font-size:15px!important}}
 .ttlbox{position:relative;min-width:0;display:flex}.ttl{color:var(--ink);font-size:24px;font-weight:900;letter-spacing:.02em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding:0 2px}
-#caseSel{position:absolute;inset:0;opacity:0;width:100%;min-height:0;cursor:pointer}#caseSel:disabled{display:none}
-#caseName.multi{padding-right:18px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 6px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 0 center/6px 6px no-repeat}
-#caseMore{border:0;background:none;font-size:22px;padding:4px 8px;min-width:36px}
+#tabs button[data-c]{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;gap:0;min-width:0}
+#tabs button[data-c] small{font-size:10px;opacity:.75;font-weight:400}#tabs button[data-c] .tn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#caseMore{font-size:20px;font-weight:900}
 #findBtn{min-width:48px;min-height:44px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center}#findBtn[aria-pressed=true]{background:var(--ink);color:var(--wall)}
 #gearBtn{min-width:48px;min-height:44px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center}
 .ttlwrap .menu{left:0;right:auto}
@@ -192,7 +192,7 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
  :root{--k:.82}
  .spine .ti{letter-spacing:0}.spine .au{font-size:9px}
  #v-shelf>.note{font-size:12px;margin:0 0 8px}
- h1{font-size:21px;margin:0}header{gap:8px}header .pri{padding:8px 12px}header{gap:6px;flex-wrap:nowrap}.ttl{font-size:19px;letter-spacing:0}header .wide{display:none}.ttlwrap{flex:1 1 auto;margin-right:2px}#findBtn,#gearBtn{min-width:40px;min-height:40px;padding:4px 6px}header .pri{padding:8px 8px;font-size:13px}#caseMore{padding:4px 4px;min-width:28px}header .pri,#ioBtn,#helpBtn{padding:8px 9px;font-size:14px;white-space:nowrap}
+ h1{font-size:21px;margin:0}header{gap:8px}header .pri{padding:8px 12px}header{gap:6px;flex-wrap:nowrap}.ttl{font-size:19px;letter-spacing:0}header .wide{display:none}.ttlwrap{flex:1 1 auto;margin-right:2px}#findBtn,#gearBtn,#caseMore{min-width:40px;min-height:40px;padding:4px 6px}header .pri{padding:8px 8px;font-size:13px}#caseMore{padding:4px 4px;min-width:28px}header .pri,#ioBtn,#helpBtn{padding:8px 9px;font-size:14px;white-space:nowrap}
  #seg{position:fixed;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:29;margin:0;box-shadow:0 6px 20px #0003}#v-news{padding-bottom:70px}
  #pgnav{position:fixed;left:14px;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:28;margin:0;height:44px}
  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;gap:0;flex-wrap:nowrap;background:var(--panel);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
@@ -272,22 +272,20 @@ body.dragging{overscroll-behavior:none;-webkit-user-select:none;user-select:none
 <body>
 <header>
   <div class="mwrap gearwrap"><button id="gearBtn" class="more" aria-label="設定" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  <div class="menu" id="gearMenu" hidden style="left:0;right:auto"><button id="actBtn">本の操作</button><button id="ioBtn">データ</button><button id="helpBtn">使い方</button></div></div>
-  <div class="ttlwrap"><span class="ttlbox"><span id="caseName" class="ttl"></span><select id="caseSel" aria-label="本棚を選ぶ"></select></span>
+  <div class="menu" id="gearMenu" hidden style="left:0;right:auto"><button id="actBtn">本の操作</button><button id="serDrag" aria-pressed="true">シリーズまとめて動かす</button><button id="ioBtn">データ</button><button id="helpBtn">使い方</button></div></div>
+  <div class="ttlwrap"><span class="ttlbox" hidden><span id="caseName" class="ttl"></span></span>
       <div class="mwrap"><button id="caseMore" class="more" aria-label="本棚のメニュー" aria-expanded="false">…</button>
       <div class="menu" id="caseMenu" hidden>
-      <button id="caseNew">本棚を追加</button>
-      <button id="caseRen">名前変更</button>
-      <button id="caseDesign">デザイン</button>
-      <button id="caseDel">本棚を削除</button>
+      <button id="selMode" aria-pressed="false">まとめて選ぶ</button>
       <button id="shotBtn">画像で保存</button>
       <button id="linkBtn">共有リンク</button>
-      <button id="serDrag" aria-pressed="true">シリーズまとめて動かす</button>
-      <button id="selMode" aria-pressed="false">まとめて選ぶ</button>
+      <button id="caseRen">本棚の名前</button>
+      <button id="caseDesign">デザイン</button>
       </div></div>
   </div>
   <nav class="tabs" id="tabs">
-    <button data-v="shelf" aria-pressed="true">本棚</button>
+    <button data-v="shelf" data-c="novel" aria-pressed="true"><small>本棚</small><span class="tn">小説</span></button>
+    <button data-v="shelf" data-c="manga" aria-pressed="false"><small>本棚</small><span class="tn">マンガ</span></button>
     <button data-v="read" aria-pressed="false">栞</button>
     <button data-v="news" aria-pressed="false">選書</button>
   </nav>
@@ -387,7 +385,10 @@ function chipsHTML(cs,cur){return cs.map(c=>`<button type="button" class="cchip$
 const ST={unread:'積読',reading:'読書中',done:'読了',wish:'読みたい'};
 
 /* 初回は空の本棚から始める */
-const emptyState=()=>{const c={id:uid(),name:'わたしの本棚',shelves:['上段','中段','下段'].map(n=>({id:uid(),name:n,books:[]}))};return {books:{},tray:[],follows:[],cases:[c],cur:c.id}};
+/* 本棚は「小説」と「マンガ」の2つだけ（名前は変えられる）。マンガはマンガの本棚、ほかの本は小説の本棚に自動で入る */
+const CASES={novel:'小説',manga:'マンガ'};
+const newShelves=()=>['上段','中段','下段'].map(n=>({id:uid(),name:n,books:[]}));
+const emptyState=()=>({books:{},tray:[],follows:[],cases:Object.entries(CASES).map(([id,name])=>({id,name,shelves:newShelves()})),cur:'novel',twoCases:1});
 // 以前の版で最初から入っていたサンプルの本（ISBNと書名が両方一致するものだけを対象にする）
 const SAMPLE_KEYS=new Set(['9784101010137:こころ','9784101010014:吾輩は猫である','9784062748681:ノルウェイの森 上','9784101215235:博士の愛した数式','9784591153321:かがみの孤城','9784893095626:りんごかもしれない','9784167911300:コンビニ人間','9784101092058:新編 銀河鉄道の夜','9784167910105:羊と鋼の森','9784101369181:火車','9784102122044:星の王子さま','9784101006055:人間失格']);
 const sampleBooks=()=>Object.values(S.books).filter(b=>SAMPLE_KEYS.has(b.isbn+':'+b.title));
@@ -395,30 +396,40 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 // 自分では1冊も登録していない（サンプルのまま）なら空の本棚にする
 if(!S||!S.cases||S.sample===true){S=emptyState();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-if(!S.cur||!S.cases.find(c=>c.id===S.cur))S.cur=S.cases[0].id;
-if(S.bestOn===true)S.bestOn='best';// 以前の版の「ベスト10」は小説ベスト10になる
+/* 以前の版（本棚をいくつでも作れた）からの移し替え：すべての本棚の本を、並び順のまま種類で小説とマンガに分ける。
+   本のデータ（S.books）は何も消さない。移す前のデータは端末に1つ控えておく */
+function toTwoCases(){if(S.twoCases&&S.cases.length===2&&S.cases[0].id==='novel'&&S.cases[1].id==='manga')return false;
+  try{localStorage.setItem(KEY+'.before-two',JSON.stringify(S))}catch(e){}
+  const old=S.cases||[],th=old[0]?.theme,mk=id=>({id,name:CASES[id],shelves:[],...(th?{theme:th}:{})}),N=mk('novel'),M=mk('manga'),seen=new Set();
+  old.forEach((c,ci)=>(c.shelves||[]).forEach(sh=>{const ids=(sh.books||[]).filter(id=>S.books[id]&&!seen.has(id)&&seen.add(id));
+    const n=ids.filter(id=>caseKey(S.books[id])==='novel'),m=ids.filter(id=>caseKey(S.books[id])==='manga');
+    if(ci===0||n.length)N.shelves.push({id:uid(),name:sh.name,books:n});if(ci===0||m.length)M.shelves.push({id:uid(),name:sh.name,books:m})}));
+  for(const C of [N,M])if(!C.shelves.length)C.shelves=newShelves();
+  S.cur=S.bestOn==='bestM'?'manga':'novel';delete S.bestOn;S.cases=[N,M];S.twoCases=1;return true}
 /* 読了日：読了ではない状態から読了になった時に今日の日付を入れる（自分で日付を入れた時はそのまま） */
 const PREV={},today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function trackDone(){for(const b of Object.values(S.books||{})){const p=PREV[b.id];if(b.status==='done'&&p&&p.s!=='done'&&(!b.doneAt||b.doneAt===p.d))b.doneAt=today();PREV[b.id]={s:b.status,d:b.doneAt}}}
 trackDone();
-const save=()=>{trackDone();bkTrack();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('この環境では保存できません')}};
+const save=()=>{trackDone();bkTrack();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){// 容量が足りない時は、移し替え前の控えを消してもう一度
+  try{localStorage.removeItem(KEY+'.before-two');localStorage.setItem(KEY,JSON.stringify(S))}catch(e2){toast('この環境では保存できません')}}};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
-const curCase=()=>S.cases.find(c=>c.id===S.cur);
-/* ---- ベスト10：読了の本から10冊だけ選んで、表紙で順位順に飾る特別な本棚。本は元の本棚にも残る ---- */
-/* 小説ベスト10（単行本・文庫）とマンガベスト10の2つ。本の種類で入る方が決まる */
-const BEST_N=10,BESTS={best:{key:'best',name:'小説BEST10'},bestM:{key:'bestM',name:'マンガBEST10'}};
-const isBest=()=>!!S.bestOn,bestId=()=>S.bestOn==='bestM'?'bestM':'best',bestName=(k=bestId())=>BESTS[k].name;
-const bestOf=b=>kindOf(b)==='manga'?'bestM':'best';
-// 読了でなくなった本は外す。種類が違う本は、もう一方のベスト10へ移す（空きがあれば）
+const curCase=()=>S.cases.find(c=>c.id===S.cur)||S.cases[0];
+/* 本の種類で入る本棚が決まる：マンガ→マンガの本棚、それ以外→小説の本棚 */
+const caseKey=b=>kindOf(b)==='manga'?'manga':'novel';
+/* ---- BEST10：読了の本から10冊だけ選んで、本棚の最初のページに表紙で順位順に飾る。本は元の段にも残る ---- */
+const BEST_N=10,BESTS={best:{case:'novel'},bestM:{case:'manga'}};
+const bestId=(cid=S.cur)=>cid==='manga'?'bestM':'best',bestName=(k=bestId())=>(S.cases.find(c=>c.id===BESTS[k].case)?.name||'')+'のBEST10';
+const bestOf=b=>caseKey(b)==='manga'?'bestM':'best';
+// 読了でなくなった本は外す。種類が違う本は、もう一方のBEST10へ移す（空きがあれば）
 function bestList(k=bestId()){for(const x of Object.keys(BESTS))S[x]=(S[x]||[]).filter(id=>S.books[id]?.status==='done');
   for(const x of Object.keys(BESTS))for(const id of [...S[x]]){const t=bestOf(S.books[id]);if(t!==x){S[x].splice(S[x].indexOf(id),1);if(!S[t].includes(id)&&S[t].length<BEST_N)S[t].push(id)}}
   return S[k]}
 const inBest=id=>Object.keys(BESTS).find(k=>bestList(k).includes(id));
-const shelfName=()=>isBest()?bestName():curCase().name;
-function setCase(id){if(BESTS[id])S.bestOn=id;else{S.bestOn=false;S.cur=id}}
-const caseIds=()=>[...Object.keys(BESTS),...S.cases.map(c=>c.id)],curId=()=>isBest()?bestId():S.cur;
-let BFH=150;// ベスト10の表紙の高さ（画面の幅に合わせる）
-function bestHTML(id){const i=S[bestId()].indexOf(id);return bookHTML(id,'face',BFH).replace(/<\/div>$/,`<span class="rk r${i+1}">${i+1}</span></div>`)}
+const shelfName=()=>curCase().name;
+function setCase(id){if(S.cases.some(c=>c.id===id))S.cur=id}
+const caseIds=()=>S.cases.map(c=>c.id),curId=()=>S.cur;
+let BFH=150;// BEST10の表紙の高さ（画面の幅に合わせる）
+function bestHTML(id,k=bestId()){const i=S[k].indexOf(id);return bookHTML(id,'face',BFH).replace(/<\/div>$/,`<span class="rk r${i+1}">${i+1}</span></div>`)}
 function addBest(id){const k=bestOf(S.books[id]),n=bestName(k),L=bestList(k);if(L.includes(id))return;
   if(L.length<BEST_N){L.push(id);save();renderShelf();return toast(`${n}の${L.length}位に入れました`)}
   openPanel(`<button class="x" data-close>閉じる</button><h2>どの本と入れ替えますか</h2><div class="btns col" id="bstList">${L.map((x,i)=>`<button data-i="${i}">${i+1}位　${esc(S.books[x].title)}</button>`).join('')}</div>`);
@@ -508,26 +519,36 @@ function bookHTML(id,force,fh){const b=S.books[id];if(!b)return '';const L=look(
 function renderSampleBar(){const L=S.sampleKeep?[]:sampleBooks();$('#sampleBar').hidden=!L.length;$('#sampleTxt').textContent=`最初から入っていたサンプルの本が${L.length}冊残っています。`;$('#emptyNote').hidden=Object.keys(S.books).length>0}
 /* 未配置はなくした：置き場所のない本（以前の未配置の本・読了になった本）は、表示中の本棚の一番下の段の最後に入れる */
 /* 追加した本は、今の本棚に並んでいる一番最後の本の後ろへ（本棚が空なら一番最初へ） */
-const bottomList=()=>{const c=curCase();for(let i=c.shelves.length-1;i>=0;i--)if(c.shelves[i].books.some(id=>S.books[id]))return c.shelves[i].books;return c.shelves[0].books};
-function sweepTray(){const t=(S.tray||[]).filter(id=>S.books[id]&&!S.cases.some(c=>c.shelves.some(x=>x.books.includes(id))));S.tray=[];if(t.length){bottomList().push(...t);save()}return t.length}
+const bottomList=id=>{const c=S.cases.find(x=>x.id===(S.books[id]?caseKey(S.books[id]):S.cur))||curCase();for(let i=c.shelves.length-1;i>=0;i--)if(c.shelves[i].books.some(id=>S.books[id]))return c.shelves[i].books;return c.shelves[0].books};
+function sweepTray(){const t=(S.tray||[]).filter(id=>S.books[id]&&!S.cases.some(c=>c.shelves.some(x=>x.books.includes(id))));S.tray=[];for(const id of t)bottomList(id).push(id);
+  // 種類と違う本棚にある本は、合う本棚の最後へ移す（あとから種類が分かった本など）
+  let n=0;for(const c of S.cases)for(const sh of c.shelves)for(const id of [...sh.books]){const b=S.books[id];if(b&&caseKey(b)!==c.id){sh.books.splice(sh.books.indexOf(id),1);bottomList(id).push(id);n++}}
+  if(t.length||n)save();return t.length}
 /* 本棚をページに分けて、本のように左右にめくる。1ページ＝最大3段、段の本は幅に収まる分ずつ次のページへ続く */
 let PAGE=0,PAGES=1,PW=0,VIEW=null;
-function bookW(id,k){const b=S.books[id];if(!b)return 0;const L=look(b);if(isBest()&&!VIEW)return BFH*k*.7+14;return (b.mode==='face'?L.h*k*.7+12:L.w*k)+2}
-let PROWS=[];// 画面の本棚の行（段を幅で折り返したもの）。画像で保存も同じ区切りで3行ずつ
-function renderPages(c,zf){$('#case').dataset.theme=VIEW||isBest()?'':(c.theme||'');$('#viewBar').hidden=!VIEW;if(VIEW)$('#viewTxt').textContent=VIEW.label;$('#pgnav').hidden=false;const el=$('#case');const mob=matchMedia('(max-width:600px)').matches;
+function bookW(id,k,best){const b=S.books[id];if(!b)return 0;const L=look(b);if(best)return BFH*k*.7+14;return (b.mode==='face'?L.h*k*.7+12:L.w*k)+2}
+let PROWS=[];// 画面の本棚のページ（{best,rows:[段を幅で折り返した行]}）。画像で保存も同じ区切りで1ページ1枚
+function renderPages(c,zf){$('#case').dataset.theme=VIEW?'':(c.theme||'');$('#viewBar').hidden=!VIEW;if(VIEW)$('#viewTxt').textContent=VIEW.label;$('#pgnav').hidden=false;const el=$('#case');const mob=matchMedia('(max-width:600px)').matches;
   const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k'))||1;
   const W=el.clientWidth||Math.min(document.querySelector('main').clientWidth,1240);PW=W;
   // いつも1ページ3段。画面の高さに収まるように、ページ全体を縮める
   const shH=mob?200:240,per=3;const top=Math.max(60,Math.min(240,el.getBoundingClientRect().top+scrollY||110));
   const lim=shelfLimit();const z=zf||Math.max(.45,Math.min(1,(lim-top-4)/(per*shH+(mob?8:14))));el.style.setProperty('--z',z.toFixed(3));
   const inner=W/z-(mob?12:28)-(mob?16:24)-8;
-  const BM=isBest()&&!VIEW;if(BM)BFH=Math.max(90,Math.min(KH.book,(inner/4-16)/(.7*k)));// スマホでは1行に4冊ずつ並び、10冊が1ページに収まる
-  const rows=[];PROWS=[];const SRC=VIEW?VIEW.groups.map(([name,ids])=>({id:'view',name,books:ids.filter(id=>S.books[id])})).filter(g=>g.books.length):BM?[{id:'best',name:bestName(),books:bestList()}]:c.shelves;
-  for(const sh of SRC){const out=[[]];let w=0;for(const id of sh.books){const bw=bookW(id,k);if(w+bw>inner&&out.at(-1).length){out.push([]);w=0}out.at(-1).push(id);w+=bw}
-    out.forEach((part,i)=>PROWS.push({name:sh.name+(i?'（つづき）':''),books:part}));
-    out.forEach((part,i)=>rows.push(`<div class="shelf"><button class="sname" data-sid="${sh.id}" title="段の名前を変更・削除">${esc(sh.name)}${i?'<span class="pn">のつづき</span>':''}</button>
-      <div class="row" data-shelf="${sh.id}" data-next="${out[i+1]?.[0]||''}">${part.map(id=>BM?bestHTML(id):bookHTML(id)).join('')||`<span class="empty">${BM?`読了の${bestId()==='bestM'?'マンガ':'本'}をタップして「${bestName()}に入れる」`:'ここに本をドラッグ'}</span>`}</div><div class="board"></div></div>`))}
-  const pages=[];for(let g=0;g<rows.length;g+=per)pages.push(rows.slice(g,g+per).join(''));
+  BFH=Math.max(90,Math.min(KH.book,(inner/4-16)/(.7*k)));// BEST10：スマホでは1行に4冊ずつ並び、10冊が1ページに収まる
+  PROWS=[];const bk=bestId(c.id);
+  // 段を幅で折り返して行にする
+  const wrap=(sh,best)=>{const out=[[]];let w=0;for(const id of sh.books){const bw=bookW(id,k,best);if(w+bw>inner&&out.at(-1).length){out.push([]);w=0}out.at(-1).push(id);w+=bw}
+    return out.map((part,i)=>({name:sh.name+(i?'（つづき）':''),books:part,html:`<div class="shelf${best?' bestsh':''}"><button class="sname" data-sid="${sh.id}"${best?' tabindex="-1"':' title="段の名前を変更・削除"'}>${esc(sh.name)}${i?'<span class="pn">のつづき</span>':''}</button>
+      <div class="row" data-shelf="${sh.id}" data-next="${out[i+1]?.[0]||''}">${part.map(id=>best?bestHTML(id,bk):bookHTML(id)).join('')||`<span class="empty">${best?'読了の本をタップして「BEST10に入れる」':'ここに本をドラッグ'}</span>`}</div><div class="board"></div></div>`}))};
+  const SRC=VIEW?VIEW.groups.map(([name,ids])=>({id:'view',name,books:ids.filter(id=>S.books[id])})).filter(g=>g.books.length):c.shelves;
+  const rows=SRC.flatMap(sh=>wrap(sh,false));
+  if(!VIEW){const br=wrap({id:'best',name:'BEST10',books:bestList(bk)},true);// 最初のページはBEST10（冊数が少なくても3段の棚にする）
+    while(br.length<per)br.push({name:'',books:[],html:`<div class="shelf bestsh"><span class="sname"></span><div class="row" data-shelf="best" data-next=""></div><div class="board"></div></div>`});
+    PROWS.push({best:true,rows:br})}
+  for(let g=0;g<rows.length;g+=per)PROWS.push({rows:rows.slice(g,g+per)});
+  if(!PROWS.length)PROWS.push({rows:[]});
+  const pages=PROWS.map(p=>p.rows.map(r=>r.html).join(''));
   PAGES=pages.length;PAGE=Math.min(PAGE,PAGES-1);
   el.innerHTML=pages.map((h,i)=>`<div class="page" data-pg="${i}">${h}</div>`).join('');
   el.scrollLeft=PAGE*(el.clientWidth||W);renderPgNav();
@@ -553,13 +574,12 @@ function fitRead(){requestAnimationFrame(()=>{const v=$('#v-read');if(v.hidden)r
   const avail=h-18-(200*kw+12)-34-22;r.style.setProperty('--kr',Math.min(1,Math.max(.5,avail/172)).toFixed(3))})}
 addEventListener('resize',fitRead);
 function renderShelf(){fitRead();sweepTray();renderSampleBar();renderSerDrag();
-  $('#caseName').classList.add('multi');$('#caseName').classList.toggle('long',shelfName().length>6);$('#caseName').textContent=shelfName();$('#caseSel').disabled=false;document.title=shelfName();
-  $('#caseSel').innerHTML=Object.keys(BESTS).map(k=>`<option value="${k}" ${curId()===k?'selected':''}>${bestName(k)}</option>`).join('')+S.cases.map(c=>`<option value="${c.id}" ${!isBest()&&c.id===S.cur?'selected':''}>${esc(c.name)}</option>`).join('');
-  for(const k of ['caseRen','caseDesign','caseDel','linkBtn','serDrag','selMode'])$('#'+k).hidden=isBest();if(isBest()&&SELMODE)$('#selClr').click();
+  $('#caseName').classList.toggle('long',shelfName().length>6);$('#caseName').textContent=shelfName();document.title=shelfName();
+  for(const b of document.querySelectorAll('#tabs [data-c]')){const c=S.cases.find(x=>x.id===b.dataset.c);if(c)b.querySelector('.tn').textContent=c.name;b.setAttribute('aria-pressed',!$('#v-shelf').hidden&&b.dataset.c===S.cur)}
   const c=curCase();
   renderPages(c);
   for(const [k,st,row,nEl,gEl,lab,emp] of [['reading','reading','#readRow','#readN','#readGather','読書中','「読書中」にした本がここに入ります'],['tsun','unread','#tsunRow','#tsunN','#tsunGather','積読','「積読」にした本が登録順にここに入ります'],['wish','wish','#wishRow','#wishN','#wishGather','読みたい','「読みたい」にした本がここに入ります']]){
-    const L=listOf(k);for(const id of [...L]){const b=S.books[id];if(!b||b.status!==st){L.splice(L.indexOf(id),1);if(b&&!placeOf(id))bottomList().push(id)}}L.sort(byAdded);
+    const L=listOf(k);for(const id of [...L]){const b=S.books[id];if(!b||b.status!==st){L.splice(L.indexOf(id),1);if(b&&!placeOf(id))bottomList(id).push(id)}}L.sort(byAdded);
     $(row).innerHTML=(k==='tsun'?[...L].reverse().map(pileHTML):k==='reading'?(L.length?[`<div class="reader">${READER}${L.map((id,i)=>bookHTML(id,'face').replace('class="bk ',`class="bk rd${i===RD_I%L.length?' on':''} `)).join('')}${L.length>1?`<span class="rdn">${RD_I%L.length+1}/${L.length}</span>`:''}</div>`]:[]):L.map(id=>bookHTML(id,'spine'))).join('')||`<span class="empty">${emp}</span>`;if(k==='tsun')$(row).scrollTop=0;$(nEl).textContent=L.length?`${L.length}冊`:'';
     const out=Object.values(S.books).filter(b=>b.status===st&&!L.includes(b.id));
     if(k==='reading'){const y=String(new Date().getFullYear()),n=Object.values(S.books).filter(b=>b.status==='done'&&(b.doneAt||'').startsWith(y)).length;if(n)$(nEl).textContent+=`${L.length?'　':''}今年読んだ本 ${n}冊`}
@@ -576,7 +596,7 @@ const isLocked=id=>['tsun','reading','wish'].some(k=>(S[k]||[]).includes(id));
 const byAdded=(a,b)=>(S.books[a]?.added||0)-(S.books[b]?.added||0);
 function placeByStatus(b){const k=LOCK[b.status];
   if(k){if(listOf(k).includes(b.id))return;removeEverywhere(b.id);listOf(k).push(b.id);listOf(k).sort(byAdded);return}
-  if(isLocked(b.id)){removeEverywhere(b.id);bottomList().push(b.id)}}
+  if(isLocked(b.id)){removeEverywhere(b.id);bottomList(b.id).push(b.id)}}
 function placeOf(id){if(S.tray.includes(id))return '未配置';if((S.tsun||[]).includes(id))return '積読の棚';if((S.reading||[]).includes(id))return '読書中の棚';if((S.wish||[]).includes(id))return '読みたい棚';for(const c of S.cases)for(const s of c.shelves)if(s.books.includes(id))return `${c.name} / ${s.name}`;return ''}
 
 /* まとめて選ぶ */
@@ -599,33 +619,19 @@ $('#selColor').onclick=()=>{if(!SEL.size)return toast('先に本を選んでく�
   pv();$('#mc').oninput=pv;
   $('#mOk').onclick=()=>{for(const id of SEL){S.books[id].color=$('#mc').value;delete S.books[id].tcolor}save();renderShelf();renderSel();closePanel();toast('色を変えました')};
   $('#mReset').onclick=()=>{for(const id of SEL){delete S.books[id].color;delete S.books[id].tcolor;if(S.seriesStyle)delete S.seriesStyle[skey(S.books[id])]}save();renderShelf();renderSel();closePanel();toast('自動の色に戻しました')}};
-/* 別の本棚へ移す：移動先の本棚の一番下の段の最後に入る。積読・読書中・読みたいの本は読了になる */
-const caseOf=id=>S.cases.find(c=>c.shelves.some(s=>s.books.includes(id)));
-function toCase(ids,c){for(const id of ids){const b=S.books[id];removeEverywhere(id);if(LOCK[b.status])b.status='done';c.shelves[c.shelves.length-1].books.push(id)}save();renderAll()}
-function moveToCase(ids,done){ids=ids.filter(id=>S.books[id]);if(!ids.length)return toast('先に本を選んでください');
-  const one=ids.length===1,from=one?caseOf(ids[0]):null;
-  openPanel(`<button class="x" data-close>閉じる</button><h2>${one?esc(S.books[ids[0]].title):ids.length+'冊'}を移す本棚</h2><div class="btns col" id="mvList">${S.cases.map(c=>`<button data-c="${c.id}"${c===from?' disabled':''}>${esc(c.name)}${c===from?'（今ここ）':''}</button>`).join('')}<button data-c="new">＋ 新しい本棚を作って移す</button></div>`);
-  const go=c=>{toCase(ids,c);closePanel();done?.();toast(`「${c.name}」に${one?'':ids.length+'冊'}移しました`)};
-  $('#mvList').onclick=e=>{const k=e.target.closest('[data-c]')?.dataset.c;if(!k)return;
-    if(k==='new')return ask('新しい本棚の名前','寝室の本棚',v=>{const c={id:uid(),name:v,shelves:[1,2,3].map(n=>({id:uid(),name:n+'段目',books:[]}))};S.cases.push(c);go(c)});
-    go(S.cases.find(c=>c.id===k))}}
-/* まとめて移動：好きな場所（本をタップ）・栞の棚・別の本棚から選ぶ */
+/* まとめて移動：好きな場所（本をタップ）・栞の棚から選ぶ */
 let PLACE=false;
 const selIds=()=>{const o=[...S.cases.flatMap(c=>c.shelves.flatMap(s=>s.books)),...listOf('wish'),...listOf('reading'),...listOf('tsun')];const L=o.filter(id=>SEL.has(id)&&S.books[id]);return L.concat([...SEL].filter(id=>S.books[id]&&!L.includes(id)))};
 const selDone=()=>{SEL.clear();SELMODE=false;PLACE=false;renderSel()};
-$('#selMove').onclick=()=>{if(!SEL.size)return toast('先に本を選んでください');const n=SEL.size,others=S.cases.filter(c=>c!==curCase());
+$('#selMove').onclick=()=>{if(!SEL.size)return toast('先に本を選んでください');const n=SEL.size;
   openPanel(`<button class="x" data-close>閉じる</button><h2>${n}冊を移動</h2><div class="btns col" id="mvTo">
     <button class="pri" data-to="place">この本棚の好きな場所へ</button>
-    <button data-to="reading">栞：読書中</button><button data-to="unread">栞：積読</button><button data-to="wish">栞：読みたい</button>
-    ${others.map(c=>`<button data-c="${c.id}">${esc(c.name)}へ</button>`).join('')}<button data-c="new">＋ 新しい本棚を作って移す</button></div>`);
-  $('#mvTo').onclick=e=>{const t=e.target.closest('button');if(!t)return;const ids=selIds(),k=t.dataset.to,c=t.dataset.c;
+    <button data-to="reading">栞：読書中</button><button data-to="unread">栞：積読</button><button data-to="wish">栞：読みたい</button></div>`);
+  $('#mvTo').onclick=e=>{const t=e.target.closest('button');if(!t)return;const ids=selIds(),k=t.dataset.to;
     if(k==='place'){closePanel();PLACE=true;renderSel();return}
-    if(k){for(const id of ids){const b=S.books[id];b.status=k;placeByStatus(b)}save();renderAll();closePanel();selDone();return toast(`${ids.length}冊を「${ST[k]}」にしました`)}
-    const go=cs=>{toCase(ids,cs);closePanel();selDone();toast(`「${cs.name}」に${ids.length}冊移しました`)};
-    if(c==='new')return ask('新しい本棚の名前','寝室の本棚',v=>{const cs={id:uid(),name:v,shelves:[1,2,3].map(n=>({id:uid(),name:n+'段目',books:[]}))};S.cases.push(cs);go(cs)});
-    go(S.cases.find(x=>x.id===c))}};
+    if(k){for(const id of ids){const b=S.books[id];b.status=k;placeByStatus(b)}save();renderAll();closePanel();selDone();return toast(`${ids.length}冊を「${ST[k]}」にしました`)}}};
 /* 好きな場所へ：タップした本の前に入れる。段の空いている所をタップすると、その段の最後に入る */
-function placeSel(sid,ref){const ids=selIds();if(ref&&SEL.has(ref))return toast('選んでいない本か、段の空いている所をタップしてください');
+function placeSel(sid,ref){if(sid==='best')return toast('BEST10には、本の詳細の「BEST10に入れる」で入れます');const ids=selIds();if(ref&&SEL.has(ref))return toast('選んでいない本か、段の空いている所をタップしてください');
   const was=new Set(ids.filter(isLocked));for(const id of ids)removeEverywhere(id);const L=listOf(sid);if(!L)return;const at=ref?L.indexOf(ref):L.length;L.splice(at<0?L.length:at,0,...ids);
   for(const id of ids)if(was.has(id))S.books[id].status='done';save();selDone();renderShelf();toast(`${ids.length}冊を移動しました`)}
 document.addEventListener('click',e=>{if(!PLACE||D)return;const row=e.target.closest('#case .row');if(!row||e.target.closest('.bk'))return;placeSel(row.dataset.shelf,row.dataset.next||undefined)});
@@ -689,13 +695,13 @@ async function shelfImage(c,shelves,best){const fc=b=>best||b.mode==='face';cons
     let bd=g.createLinearGradient(0,base,0,base+BOARD);bd.addColorStop(0,'#b07c4f');bd.addColorStop(.35,'#8a5a35');bd.addColorStop(1,'#6e4526');g.fillStyle=bd;g.fillRect(PAD-6,base,inner+12,BOARD)});
   return new Promise(ok=>cv.toBlob(ok,'image/png'))}
 let SHOTS=[];
-$('#shotBtn').onclick=async()=>{const c=isBest()?{name:bestName()}:curCase(),best=isBest()&&!VIEW;if(!PROWS.some(r=>r.books.length))return toast('この本棚にはまだ本がありません');
+$('#shotBtn').onclick=async()=>{const c=curCase();if(!PROWS.some(p=>p.rows.some(r=>r.books.length)))return toast('この本棚にはまだ本がありません');
   openPanel(`<button class="x" data-close>閉じる</button><h2>本棚を画像にする</h2><p class="msg" id="shotMsg">画像を作っています…</p><div id="shotList"></div>`);
-  SHOTS.forEach(x=>URL.revokeObjectURL(x.url));SHOTS=[];const rows=PROWS.slice(),n=Math.ceil(rows.length/3);// 画面の1ページ（3段）ごとに1枚
-  for(let i=0;i<n;i++){const part=rows.slice(i*3,i*3+3);const blob=await shelfImage(c,part,best);if(!blob)continue;
-    const name=`${c.name}${n>1?'_'+(i+1):''}.png`.replace(/[\\/:*?"<>|]/g,'_');SHOTS.push({blob,name,url:URL.createObjectURL(blob),label:n>1?`${i+1}ページ目`:c.name})}
+  SHOTS.forEach(x=>URL.revokeObjectURL(x.url));SHOTS=[];const P=PROWS.filter(p=>p.rows.some(r=>r.books.length)),n=P.length;// 画面の1ページ（3段）ごとに1枚
+  for(let i=0;i<n;i++){const blob=await shelfImage(P[i].best?{name:bestName()}:c,P[i].rows,P[i].best);if(!blob)continue;
+    const name=`${c.name}${P[i].best?'_BEST10':n>1?'_'+(i+1):''}.png`.replace(/[\\/:*?"<>|]/g,'_');SHOTS.push({blob,name,url:URL.createObjectURL(blob),label:P[i].best?bestName():n>1?`${i+1}ページ目`:c.name})}
   if(!$('#shotList'))return;
-  $('#shotMsg').textContent=SHOTS.length>1?`3段ずつ${SHOTS.length}枚の画像にしました。`:'画像にしました。';
+  $('#shotMsg').textContent=SHOTS.length>1?`1ページずつ${SHOTS.length}枚の画像にしました。`:'画像にしました。';
   const canShare=navigator.canShare&&navigator.canShare({files:[new File([SHOTS[0].blob],SHOTS[0].name,{type:'image/png'})]});
   $('#shotList').innerHTML=`<div class="btns" style="margin:0 0 10px">${canShare?`<button class="pri" id="shotShare">写真に保存・送る${SHOTS.length>1?`（${SHOTS.length}枚）`:''}</button>`:''}<button id="shotDl">ダウンロード</button></div>`+
     SHOTS.map(x=>`<figure style="margin:0 0 14px"><img src="${x.url}" alt="${esc(x.label)}" style="width:100%;border-radius:6px;display:block"><figcaption class="note">${esc(x.label)}</figcaption></figure>`).join('');
@@ -742,7 +748,7 @@ function sameShelfSeries(id){const b=S.books[id];if(!b||!volOf(b))return null;co
 /* ドラッグ：マウスはそのまま、タッチは長押し（約0.4秒）で持ち上げる */
 let D=null;
 function startDrag(x,y){D.on=true;const r=D.el.getBoundingClientRect();D.dx=x-r.left;D.dy=y-r.top;
-  D.group=isBest()&&D.el.closest('#case')?null:SEL.has(D.id)&&SEL.size>1?[...SEL]:(!SELMODE&&S.serDrag!==false)?sameShelfSeries(D.id):null;D.gs=new Set(D.group||[]);
+  D.best=!!D.el.closest('#case .row[data-shelf=best]');D.group=D.best?null:SEL.has(D.id)&&SEL.size>1?[...SEL]:(!SELMODE&&S.serDrag!==false)?sameShelfSeries(D.id):null;D.gs=new Set(D.group||[]);
   D.g=D.el.cloneNode(true);D.g.classList.remove('lift','sel');D.g.classList.add('ghost');if(D.group){D.g.insertAdjacentHTML('beforeend',`<span class="cnt">${D.group.length}冊</span>`);for(const el of document.querySelectorAll('#v-shelf .bk,#v-read .bk'))if(D.gs.has(el.dataset.id))el.classList.add('dragging')}document.body.append(D.g);
   D.g.style.left=r.left+'px';D.g.style.top=r.top+'px';D.el.classList.add('dragging');document.body.classList.add('dragging');
   D.m=document.createElement('div');D.m.className='mark'}
@@ -783,7 +789,9 @@ document.addEventListener('pointerup',()=>{
   if(!d.on){if(PLACE&&d.el.closest('#case')){const row=d.el.closest('.row');return placeSel(row.dataset.shelf,d.id)}if(SELMODE){SEL.has(d.id)?SEL.delete(d.id):SEL.add(d.id);renderSel()}else tapBook(d.id);return}
   // 長押しして動かさずに離した時は「長押し」の操作
   if(d.lp&&!d.to&&Math.hypot((d.lx??d.lpx)-d.lpx,(d.ly??d.lpy)-d.lpy)<10){renderShelf();const a=S.act?.lp||'move';if(a!=='move')doAct(a,d.id);return}
-  if(d.to?.sid==='best'){const L=bestList();if(L.includes(d.id)){L.splice(L.indexOf(d.id),1);const at=d.to.ref?L.indexOf(d.to.ref):L.length;L.splice(at<0?L.length:at,0,d.id);save()}return renderShelf()}
+  // BEST10のページでは順位の並べ替えだけ。BEST10の本はほかの段へは動かさない（元の段の本はそのまま）
+  if(d.best||d.to?.sid==='best'){const L=bestList();if(d.best&&d.to?.sid==='best'&&L.includes(d.id)){L.splice(L.indexOf(d.id),1);const at=d.to.ref?L.indexOf(d.to.ref):L.length;L.splice(at<0?L.length:at,0,d.id);save()}
+    else if(!d.best&&d.to)toast('BEST10には、本の詳細の「BEST10に入れる」で入れます');return renderShelf()}
   if(d.to){const ids=d.group?d.group.sort(byVol):[d.id];const was=new Set(ids.filter(isLocked));for(const id of ids)removeEverywhere(id);const L=listOf(d.to.sid);const at=d.to.ref?L.indexOf(d.to.ref):L.length;L.splice(at<0?L.length:at,0,...ids);
     // 置いた棚で状態も変える：積読の棚→積読、読書中の棚→読書中、積読・読書中の棚から外へ出したら読了
     const to={tsun:'unread',reading:'reading',wish:'wish'}[d.to.sid];let ch=0;for(const id of ids){const b=S.books[id];const ns=to||(was.has(id)?'done':b.status);if(b.status!==ns){b.status=ns;ch++}}
@@ -810,14 +818,10 @@ $('#actBtn').onclick=()=>{const row=(k,lab,opts)=>`<div class="fld actrow"><labe
 document.addEventListener('pointercancel',()=>{if(!D)return;const on=D.on;endDrag();D=null;if(on)renderShelf()});
 document.addEventListener('keydown',e=>{const bk=e.target.closest?.('.bk');if(bk&&e.key==='Enter')openBook(bk.dataset.id);if(e.key==='Escape')closePanel()});
 
-$('#caseSel').onchange=e=>{setCase(e.target.value);PAGE=0;save();renderShelf()};
-$('#caseNew').onclick=()=>ask('新しい本棚の名前','寝室の本棚',v=>{const c={id:uid(),name:v,shelves:[1,2,3].map(n=>({id:uid(),name:n+'段目',books:[]}))};S.cases.push(c);setCase(c.id);save();renderShelf()});
 const DESIGNS={walnut:'ウォルナット',oak:'オーク',white:'白',black:'黒',blue:'紺'};
 $('#caseDesign').onclick=()=>{const c=curCase();openPanel(`<button class="x" data-close>閉じる</button><h2>本棚のデザイン</h2><div class="dsgn" id="dsList">${Object.entries(DESIGNS).map(([k,v])=>`<button data-d="${k}" aria-pressed="${(c.theme||'walnut')===k}"><i class="sw" data-theme="${k}"></i>${v}</button>`).join('')}</div>`);
   $('#dsList').onclick=e=>{const k=e.target.closest('[data-d]')?.dataset.d;if(!k)return;if(k==='walnut')delete c.theme;else c.theme=k;save();renderShelf();for(const x of $('#dsList').children)x.setAttribute('aria-pressed',x.dataset.d===k)}};
-$('#caseRen').onclick=()=>ask('本棚の名前',curCase().name,v=>{curCase().name=v;save();renderShelf()});
-$('#caseDel').onclick=()=>{if(S.cases.length<2)return toast('本棚は最低1つ必要です');const c=curCase();
-  confirmP(`「${c.name}」を削除します。並んでいた本は、ほかの本棚の一番下の段に移ります。`,()=>{const mv=c.shelves.flatMap(s=>s.books);S.cases=S.cases.filter(x=>x!==c);S.cur=S.cases[0].id;bottomList().push(...mv);save();renderShelf()})};
+$('#caseRen').onclick=()=>ask('本棚の名前',curCase().name,v=>{curCase().name=v.slice(0,8);save();renderShelf()});
 $('#case').addEventListener('click',e=>{const b=e.target.closest('.sname');if(!b||VIEW)return;const c=curCase();const s=c.shelves.find(x=>x.id===b.dataset.sid);if(!s)return;
   openPanel(`<button class="x" data-close>閉じる</button><h2>段の設定</h2><div class="fld"><label>段の名前</label><input id="sn" value="${esc(s.name)}"></div>
   <div class="btns act"><button class="pri" id="snOk">保存</button><button id="snDel">この段を削除</button></div>
@@ -874,12 +878,11 @@ function shrink(f,max=360,ratio=false){return new Promise(r=>{const img=new Imag
 
 function openBook(id){const b=S.books[id];if(!b)return;const tmp={...b};
   openPanel(`<button class="x" data-close>閉じる</button><h2>${esc(b.title)}</h2><p class="msg">場所：${esc(placeOf(id))}</p>${form(tmp)}
-   ${b.status==='done'?`<div class="btns"><button id="bBest" style="flex:1;min-height:44px">${inBest(id)?bestName(inBest(id))+'から外す':bestName(bestOf(b))+'に入れる'}</button></div>`:''}
-   <div class="btns act"><button class="pri" id="bSave">保存</button><button id="bMove">別の本棚へ</button><button id="bDel">削除</button></div>`);
+   ${b.status==='done'?`<div class="btns"><button id="bBest" style="flex:1;min-height:44px">${inBest(id)?'BEST10から外す':'BEST10に入れる'}</button></div>`:''}
+   <div class="btns act"><button class="pri" id="bSave">保存</button><button id="bDel">削除</button></div>`);
   bindImg(tmp);
   if($('#bBest'))$('#bBest').onclick=()=>{const k=inBest(id);if(!k){closePanel();return addBest(id)}const L=bestList(k);L.splice(L.indexOf(id),1);save();renderShelf();closePanel();toast(bestName(k)+'から外しました')};
   $('#bSave').onclick=()=>{readForm(tmp);S.books[id]=tmp;if(tmp.status!==b.status)placeByStatus(tmp);save();renderAll();closePanel();toast('保存しました')};
-  $('#bMove').onclick=()=>moveToCase([id]);
   $('#bDel').onclick=()=>confirmP(`「${b.title}」を蔵書から削除します。`,()=>{removeEverywhere(id);delete S.books[id];save();renderAll()});
 }
 
@@ -953,7 +956,7 @@ function addBook(pre){SER={list:[],on:new Set()};const b={id:uid(),isbn:'',title
   const save1=()=>{readForm(b);if(!b.title){$('#fixinfo').open=true;$('#f-title').focus();toast('本を読み取るか探すか、タイトルを入れてください');return false}
     const extra=(SER.list||[]).filter((x,i)=>SER.on.has(i)).map(x=>({id:uid(),isbn:x.isbn,title:x.title,author:x.author||b.author,publisher:x.publisher,pubdate:x.pubdate,status:b.status,mode:'spine',memo:'',cover:'',added:Date.now(),series:b.series||''}));
     if(extra.length&&b.color){S.seriesStyle=S.seriesStyle||{};S.seriesStyle[skey(b)]={c:b.color,t:ink(b.color)};delete b.color;delete b.tcolor}
-    const all=[b,...extra].sort((x,y)=>volOf(x)-volOf(y));all.forEach((x,i)=>{x.added=Date.now()+i;S.books[x.id]=x});if(LOCK[b.status])all.forEach(placeByStatus);else bottomList().push(...all.map(x=>x.id));
+    const all=[b,...extra].sort((x,y)=>volOf(x)-volOf(y));all.forEach((x,i)=>{x.added=Date.now()+i;S.books[x.id]=x});if(LOCK[b.status])all.forEach(placeByStatus);else all.forEach(x=>bottomList(x.id).push(x.id));
     S.sample=false;save();renderAll();closePanel();toast(extra.length?`「${seriesOf(b)}」${all.length}冊を追加しました`:`「${b.title}」を追加しました`);return true};
   $('#aSave').onclick=save1;
   $('#aSt').onclick=e=>{const t=e.target.closest('[data-st]');if(!t)return;$('#f-status').value=t.dataset.st;b.status=t.dataset.st;for(const x of $('#aSt').children)x.setAttribute('aria-pressed',x===t)};
@@ -1039,7 +1042,7 @@ function bulkAdd(){const Q=[];const owned=new Set(Object.values(S.books).map(b=>
     const q={isbn};Q.push(q);draw();beep();flash(`${Q.length}冊目 OK`);m.textContent=`${Q.length}冊目を読み取りました。次の本をかざしてください`;
     const r=await lookup(isbn);if(r)flash(`${Q.indexOf(q)+1}冊目：${r.title}`);if(r){delete r.src;q.b={id:uid(),isbn,title:'',author:'',publisher:'',pubdate:'',status:'unread',mode:'spine',memo:'',cover:'',added:Date.now(),...r}}else q.err='本の情報が見つかりませんでした（外すか、あとで手入力）';draw()};
   $('#scanBtn').onclick=()=>{if(CAM){stopScan();$('#scanBtn').textContent='読み取りを再開する'}else{scan(onCode,true)}};
-  $('#bulkSave').onclick=()=>{const L=bottomList();const st=$('#bst').value;let n=0;for(const q of Q)if(q.b){q.b.added=Date.now()+n;q.b.status=st;S.books[q.b.id]=q.b;if(LOCK[st])placeByStatus(q.b);else L.push(q.b.id);n++}
+  $('#bulkSave').onclick=()=>{const st=$('#bst').value;let n=0;for(const q of Q)if(q.b){q.b.added=Date.now()+n;q.b.status=st;S.books[q.b.id]=q.b;if(LOCK[st])placeByStatus(q.b);else bottomList(q.b.id).push(q.b.id);n++}
     S.sample=false;save();renderAll();closePanel();toast(`${n}冊を登録しました`)};
   scan(onCode,true);
 }
@@ -1263,21 +1266,22 @@ $('#findBtn').onclick=()=>{show('list');scrollTo(0,0);setTimeout(()=>$('#q').foc
 $('#findBack').onclick=()=>show('shelf');
 $('#helpBtn').onclick=()=>openPanel(`<button class="x" data-close>閉じる</button><h2>使い方</h2><div class="help">
   <h3>本を登録する</h3><ul>
-  <li>右上の「＋ 本を追加」から、バーコードを読み取るか、書名や著者名で探して登録します。読了の本は表示中の本棚の最後（一番下の段の終わり）に、積読・読書中・読みたいの本はそれぞれの棚に入ります。</li>
+  <li>右上の「＋ 本を追加」から、バーコードを読み取るか、書名や著者名で探して登録します。読了の本は、マンガならマンガの本棚、それ以外は小説の本棚の最後（一番下の段の終わり）に自動で入り、積読・読書中・読みたいの本はそれぞれの棚に入ります。</li>
   <li>「何冊も続けて読み取る」を使うと、バーコードを次々に読み取ってまとめて登録できます。</li>
   <li>マンガなど巻数のある本を1冊読み込むと、同じシリーズでまだ登録していない巻が出てきます。持っている巻を選ぶと一緒に登録できます。</li></ul>
   <h3>本を並べる</h3><ul>
   <li>本を長押しすると持ち上がります。そのまま好きな段・位置へ動かせます（パソコンはドラッグ）。</li>
   <li>同じ段にある同じシリーズは、まとめて巻数順に動きます。1冊だけ動かしたいときは「シリーズまとめて動かす」をオフにします。</li>
-  <li>「まとめて選ぶ」で本をタップして選び「移動」を押すと、好きな場所・栞の棚・別の本棚へまとめて移せます。ほかに、巻数順に並べたり、色を変えたりできます。</li>
+  <li>「まとめて選ぶ」で本をタップして選び「移動」を押すと、好きな場所・栞の棚へまとめて移せます。ほかに、巻数順に並べたり、色を変えたりできます。</li>
   <li>本をタップすると詳細が開きます。読了の本は★で5段階の評価をつけられます（同じ★をもう一度押すと消えます）。「表紙を見せて飾る」にすると表紙が見える置き方になります。背表紙の色もここで変えられます（同じシリーズにまとめて使えます）。</li>
-  <li>「読書中」「積読」「読みたい」にした本は、下のタブ「読書中」にあるそれぞれの棚へ自動で入ります。積読は横に寝かせて積み上がり、新しい本が一番上です（多い時は山の中を上下にスクロール）。3つの棚の間でドラッグすると、状態もその棚に合わせて変わります。読了にすると本棚の一番下の段の最後に移ります。</li>
-  <li>本棚の切り替えの先頭にある「小説BEST10」「マンガBEST10」は、読了の本から好きな10冊を表紙で飾る本棚です。読了の本をタップして「BEST10に入れる」で追加し（マンガはマンガBEST10、それ以外は小説BEST10に入ります）、長押しで順位を並べ替えます。本は元の本棚にも残ります。</li>
-  <li>本棚の右上の「…」から、本棚の追加、画像で保存、共有リンク、まとめて選ぶなどができます。データと使い方は右上の ⚙ にあります。</li>
+  <li>「読書中」「積読」「読みたい」にした本は、下のタブ「栞」にあるそれぞれの棚へ自動で入ります。積読は横に寝かせて積み上がり、新しい本が一番上です（多い時は山の中を上下にスクロール）。3つの棚の間でドラッグすると、状態もその棚に合わせて変わります。読了にすると本棚の一番下の段の最後に移ります。</li>
+  <li>本棚は「小説」と「マンガ」の2つで、下のタブで切り替えます。名前は「…」の「本棚の名前」で変えられます（下のタブの名前が変わります）。</li>
+  <li>それぞれの本棚の最初のページはBEST10です。読了の本をタップして「BEST10に入れる」で追加し、長押しで順位を並べ替えます。本は元の段にも残ります。2ページ目からは普通の段で、本ごとに表紙か背表紙かを選べます。</li>
+  <li>本棚の右上の右上の「…」には、まとめて選ぶ・画像で保存・共有リンク・本棚の名前・デザインがあります。⚙ には、本の操作・シリーズまとめて動かす・データ・使い方があります。</li>
   <li>背表紙の色は、タイトルの言葉（「海」なら青など）からおすすめの色が最初に選ばれます。本をタップして編集すると、おすすめの色から選び直せます。文字の色は背景に合わせて白か黒に自動で変わります。</li>
   <li>「蔵書を探す」で絞り込んだり並べ替えたりした本は、「本棚に並べて見る」で本棚に並べて見られます（著者順・出版社順なら著者・出版社ごとに段が分かれます）。上の「著者」「出版社」に切り替えると一覧から選べて、選んだ著者・出版社の本だけが並びます。「元の本棚に戻す」で元の並びに戻ります。並べて見ている間は本を動かせません。</li>
   <li>本棚は本のようにページになっていて、1ページに3段ずつ入ります。左右にスワイプするか、下のバーをスライドしてめくります。段に入りきらない本は次の段へ、3段目の続きは次のページへ続きます。本を長押しで持ったまま画面の左右の端へ持っていくと、ページがめくれます。</li>
-  <li>本棚は「本棚を追加」で増やせます。段に入りきらない本は自動で次の段へ続きます。</li></ul>
+</ul>
   <h3>選書（新刊・おすすめ）</h3><ul>
   <li>「新刊」は、本棚にある本のシリーズと著者から新しく出た本と発売予定の本を自動で探します。発売予定は一番上に、発売日が近い順に並びます。</li>
   <li>興味のないものは「この著者を追わない」などを押すと、次から出なくなります。</li>
@@ -1285,7 +1289,7 @@ $('#helpBtn').onclick=()=>openPanel(`<button class="x" data-close>閉じる</but
   <li>読み終えた本につけた★も使います。★4〜5の著者・シリーズほど上に出て、★1〜2だけの著者・シリーズは出なくなります。</li>
   <li>「ランキング」は楽天ブックスの売れている順です。最初に楽天の無料のIDを入れます：<br>① <a href="https://webservice.rakuten.co.jp/app/create" target="_blank" rel="noopener">楽天ウェブサービスのアプリ登録</a>を開き、楽天会員でログイン<br>② アプリケーション名は英数字（例：hondana）、アプリケーションURLは https://rnonow.github.io/hondana/ 、アプリケーションタイプは「Webアプリケーション」<br>③ 「許可されたWebサイト」に rnonow.github.io と入れる<br>④ APIアクセススコープは「楽天ブックスAPI」にチェック<br>⑤ 規約に同意して発行し、出てきた「アプリケーションID」と「アクセスキー」を選書→ランキングの欄に貼り付けて保存</li></ul>
   <h3>人に見せる</h3><ul>
-  <li>「画像で保存」：表示中の本棚を、画面のページと同じ3段ずつ画像にして、写真に保存したりLINEで送ったりできます。</li>
+  <li>「画像で保存」：表示中の本棚を、画面と同じ1ページずつ（BEST10は1枚）画像にして、写真に保存したりLINEで送ったりできます。</li>
   <li>「共有リンク」：今の本棚をリンクにして送れます。相手は見るだけで、変更はできません。リンクを知っている人なら誰でも見られるので、送る相手は選んでください。</li></ul>
   <h3>データについて</h3><ul>
   <li>本のデータはこのiPhoneのSafariの中だけに保存されます。ほかの端末とは自動では同期しません。</li>
@@ -1298,7 +1302,7 @@ $('#ioBtn').onclick=()=>{openPanel(`<button class="x" data-close>閉じる</butt
   const json=()=>JSON.stringify(S,null,1);
   $('#ex').onclick=()=>backupNow();
   $('#cp').onclick=()=>navigator.clipboard.writeText(json()).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'));
-  $('#im').onclick=()=>{const i=$('#jsonIn');i.value='';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!d.cases||!d.books)throw 0;confirmP(`今のデータ（${Object.keys(S.books).length}冊）を、このファイルの内容（${Object.keys(d.books).length}冊）に置き換えます。`,()=>{S=d;for(const k in PREV)delete PREV[k];trackDone();save();renderAll();renderBackupDot();toast('読み込みました')})}catch(e){toast('読み込めないファイルです')}};i.click()};
+  $('#im').onclick=()=>{const i=$('#jsonIn');i.value='';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!d.cases||!d.books)throw 0;confirmP(`今のデータ（${Object.keys(S.books).length}冊）を、このファイルの内容（${Object.keys(d.books).length}冊）に置き換えます。`,()=>{S=d;toTwoCases();for(const k in PREV)delete PREV[k];trackDone();save();renderAll();renderBackupDot();toast('読み込みました')})}catch(e){toast('読み込めないファイルです')}};i.click()};
   $('#clr').onclick=()=>confirmP('すべての本と本棚を消して空にします。',()=>{S=emptyState();save();renderAll()});
 };
 
@@ -1323,7 +1327,7 @@ bkTrack();renderBackupDot();setTimeout(bkRemind,1500);
 setTimeout(fillKinds,1500);
 /* ---- 画面切替 ---- */
 function renderAll(){renderShelf();renderList();renderNews();renderReco();renderBadge();if(SRCH)renderSearch()}
-function show(v){if(v==='shelf'||v==='list')scrollTo(0,0);$('#caseMore').hidden=v!=='shelf';$('#findBtn').setAttribute('aria-pressed',v==='list');for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.v===v);
+function show(v){if(v==='shelf'||v==='list')scrollTo(0,0);$('#caseMore').hidden=v!=='shelf';$('#findBtn').setAttribute('aria-pressed',v==='list');for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.v===v&&(!b.dataset.c||b.dataset.c===S.cur));
   for(const s of ['shelf','read','list','news'])$('#v-'+s).hidden=s!==v;if(v==='shelf'&&Math.abs($('#case').clientWidth-PW)>4)renderShelf();if(location.hash!=='#'+v&&!location.hash.startsWith('#view='))history.replaceState(null,'','#'+v);
   if(v==='list')fitGrid();
   if(v==='read')fitRead();
@@ -1345,25 +1349,13 @@ document.addEventListener('touchmove',e=>{if(!PULL)return;const t=e.touches[0],d
   PULL.el.style.height=h+'px';PULL.el.textContent=busy?'探しています…':PULL.d>110?'↻ 離すと更新します':'↓ 引っぱって更新';PULL.el.classList.toggle('go',PULL.d>110)},{passive:false});
 document.addEventListener('touchend',()=>{if(!PULL)return;const P=PULL;PULL=null;P.el.style.height='';P.el.textContent='';P.el.classList.remove('go');if(P.d<=110)return;
   navigator.vibrate?.(10);if(P.k==='new')checkNews();else if(P.k==='reco')checkReco();else loadRank(S.rgen||'001',true)});
-/* 下の「本棚」タブ：2回タップで次の本棚へ、長押しで本棚の一覧から選ぶ */
-function flashCase(){const c=curCase();let f=$('#caseFlash');if(!f){f=document.createElement('div');f.id='caseFlash';document.body.append(f)}
-  f.textContent=shelfName();f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
-function goCase(id){if(VIEW)$('#viewOff').click();setCase(id);PAGE=0;save();show('shelf');renderShelf();flashCase()}
-function pickCase(){openPanel(`<button class="x" data-close>閉じる</button><h2>本棚を選ぶ</h2><div class="btns col" id="pcList">${[...Object.keys(BESTS).map(k=>[k,bestName(k)]),...S.cases.map(c=>[c.id,c.name])].map(([id,n])=>`<button data-c="${id}"${id===curId()?' aria-pressed="true"':''}>${esc(n)}${id===curId()?'（表示中）':''}</button>`).join('')}</div>`);
-  $('#pcList').onclick=e=>{const k=e.target.closest('[data-c]')?.dataset.c;if(!k)return;closePanel();goCase(k)}}
-let TAPT=0,LPT=null,LPDONE=false;const shelfTab=document.querySelector('#tabs [data-v=shelf]');
-shelfTab.addEventListener('pointerdown',()=>{LPDONE=false;clearTimeout(LPT);LPT=setTimeout(()=>{LPDONE=true;TAPT=0;navigator.vibrate?.(15);pickCase()},500)});
-for(const ev of ['pointerup','pointerleave','pointercancel'])shelfTab.addEventListener(ev,()=>clearTimeout(LPT));
-shelfTab.addEventListener('contextmenu',e=>e.preventDefault());
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b===shelfTab){if(LPDONE){LPDONE=false;return}const now=Date.now(),was=!$('#v-shelf').hidden;
-    if(was&&now-TAPT<400){TAPT=0;const L=caseIds(),i=L.indexOf(curId());return goCase(L[(i+1)%L.length])}
-    TAPT=was?now:0}
+  if(b.dataset.c){const ch=b.dataset.c!==S.cur;if(VIEW&&ch)$('#viewOff').click();if(ch){setCase(b.dataset.c);PAGE=0;save()}show('shelf');if(ch)renderShelf();return}
   show(b.dataset.v)};
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v99';let updAt=0;
+const APP_V='hondana-v100';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
@@ -1381,6 +1373,7 @@ if(!S.mig2){const nk=k=>k.replace(/[\s　・.,:：!！?？『』「」()（）\-
     const n={};for(const b of own){const c=b.color+'|'+(b.tcolor||'#ffffff');n[c]=(n[c]||0)+1}const [c,t]=Object.entries(n).sort((a,b)=>b[1]-a[1])[0][0].split('|');
     st[k]={c,t};for(const b of L){delete b.color;delete b.tcolor}}
   S.mig2=true;save()}
+if(toTwoCases())save();
 openViewer();
 renderAll();show(['shelf','read','list','news'].includes(location.hash.slice(1))?location.hash.slice(1):'shelf');
 }
