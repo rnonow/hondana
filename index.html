@@ -943,9 +943,18 @@ async function lookup(isbn){
   try{const r=await ndl('isbn='+isbn+'&cnt=5');const n=r.find(x=>x.isbn===isbn)||r[0];if(n)return {...n,isbn,src:'国立国会図書館サーチ'}}catch(e){}
   return null}
 /* キーワードで国立国会図書館サーチから探す（タイトルに入っている本を先に） */
-async function kwSearch(q,max=30){const seen=new Set();const e=encodeURIComponent(q);const [t1,t2]=await Promise.all([ndl('title='+e+'&cnt=40').catch(()=>[]),ndl('any='+e+'&cnt=60')]);
-  const words=q.toLowerCase().split(/[\s　]+/).filter(Boolean);const sc=n=>{const t=n.title.toLowerCase(),a=n.author.toLowerCase();return words.reduce((x,w)=>x+(t.includes(w)?3:0)+(a.includes(w)?2:0),0)+(t.startsWith(words[0])?2:0)};
-  return [...t1,...t2].filter(n=>n.isbn&&!seen.has(n.isbn)&&seen.add(n.isbn)).map((n,i)=>({n,i,s:sc(n)})).sort((x,y)=>y.s-x.s||x.i-y.i).map(x=>x.n).slice(0,max)}
+/* 検索ワードとの一致度で並べる（タイトル完全一致＞前方一致＞含む、短いタイトルほど上、著者一致も加点） */
+const kwNorm=t=>String(t||'').normalize('NFKC').toLowerCase().replace(/[\s　・:：\-‐－―~～!！?？()（）\[\]「」『』、。,.]+/g,'');
+async function kwSearch(q,max=30){const e=encodeURIComponent(q);const [t1,t2]=await Promise.all([ndl('title='+e+'&cnt=100').catch(()=>ndl('title='+e+'&cnt=100').catch(()=>[])),ndl('any='+e+'&cnt=60')]);
+  const qn=kwNorm(q),words=q.split(/[\s　]+/).map(kwNorm).filter(Boolean);
+  const sc=n=>{const t=kwNorm(z2h(n.title).replace(VOL_RE,'')||n.title),a=kwNorm(n.author);let x=0;
+    if(t===qn)x+=100;else if(t.startsWith(qn))x+=60;else if(t.includes(qn))x+=40;
+    if(a===qn)x+=80;else if(a.includes(qn))x+=25;
+    for(const w of words){if(t.includes(w))x+=10;else if(a.includes(w))x+=8;else x-=15}
+    if(t.includes(qn))x+=20*qn.length/Math.max(t.length,1);return x};
+  const seenI=new Set(),seenT=new Set();
+  return [...t1,...t2].filter(n=>{if(!n.isbn||seenI.has(n.isbn))return false;seenI.add(n.isbn);const k=kwNorm(n.title)+'|'+kwNorm(n.author)+'|'+kwNorm(n.publisher);if(seenT.has(k))return false;seenT.add(k);return true})
+    .map((n,i)=>({n,i,s:sc(n)})).sort((x,y)=>y.s-x.s||String(y.n.pubdate).localeCompare(String(x.n.pubdate))||x.i-y.i).map(x=>x.n).slice(0,max)}
 const obdAuthor=t=>{t=String(t||'').replace(/\s*(／|\/)?\s*(著|作|文|絵|訳|編)(?=\s|$)/g,' ').trim();return t.includes(',')?t.split(/\s+/).map(ndlName).filter(Boolean).join('・'):t.replace(/[／]/g,'・')};
 /* 国立国会図書館サーチ OpenSearch（新刊・発売予定も含む） */
 const ndlDate=d=>{d=String(d||'').trim();let m=d.match(/^(\d{4})[-.年](\d{1,2})(?:[-.月](\d{1,2}))?/);if(m)return [m[1],m[2].padStart(2,'0'),m[3]?.padStart(2,'0')].filter(Boolean).join('-');return d.slice(0,4)};
@@ -1378,7 +1387,7 @@ function show(v){if(v==='shelf'||v==='list')scrollTo(0,0);$('#findBtn').setAttri
   for(const s of ['shelf','read','list','news'])$('#v-'+s).hidden=s!==v;if(v==='shelf'&&Math.abs($('#case').clientWidth-PW)>4)renderShelf();if(location.hash!=='#'+v&&!location.hash.startsWith('#view='))history.replaceState(null,'','#'+v);
   if(v==='list')fitGrid();
   if(v==='read')fitRead();
-  if(v==='news'){showSeg(S.seg||'new');if(newsStale())checkNews();S.newsSeen=(S.news?.items||[]).map(x=>x.isbn);save();setTimeout(renderBadge,1500)}}
+  if(v==='news'){if(SRCH){scrollTo(0,0);$('#pNew').hidden=$('#pReco').hidden=$('#pRank').hidden=true;$('#pSearch').hidden=false;fitList()}else showSeg(S.seg||'new');if(newsStale())checkNews();S.newsSeen=(S.news?.items||[]).map(x=>x.isbn);save();setTimeout(renderBadge,1500)}}
 /* 画面が上下にぶれないようにする：本棚は上下に動かさない。ほかの画面も、中身が画面に収まる時は動かさない（はみ出す時だけ上下にスクロール） */
 let TX=0,TY=0;
 document.addEventListener('touchstart',e=>{const t=e.touches[0];TX=t.clientX;TY=t.clientY},{passive:true});
@@ -1402,7 +1411,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v110';let updAt=0;
+const APP_V='hondana-v111';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
