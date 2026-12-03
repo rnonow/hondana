@@ -998,6 +998,7 @@ function addBook(pre){SER={list:[],on:new Set()};const b={id:uid(),isbn:'',title
     $('#fwrap').innerHTML=form(b,1);bindImg(b);showSeries(b)};
   $('#scanBtn').onclick=()=>{primeSound();$('#lmsg').className='msg';$('#lmsg').textContent='本の裏表紙の「978」で始まるバーコードを枠に入れてください';scan(code=>{$('#isbn').value=code;go()})};
   if(pre?.autoscan)$('#scanBtn').click();
+  if(pre?.title&&!pre.autoscan)showSeries(b);
   const kwgo=async()=>{const q=$('#kw').value.trim();if(!q)return;const m=$('#lmsg'),box=$('#kres');m.className='msg';m.textContent='検索中…';box.innerHTML='';$('#kw').blur();
     let list=[];try{list=await kwSearch(q)}catch(e){m.textContent='検索できませんでした。少し待ってからもう一度お試しください。';m.classList.add('err');return}
     if(!list.length){m.textContent='見つかりませんでした。言葉を変えて試してください。';return}
@@ -1322,7 +1323,7 @@ $('#helpBtn').onclick=()=>openPanel(`<button class="x" data-close>閉じる</but
   <h3>本を登録する</h3><ul>
   <li>右上の「＋ 本を追加」から、バーコードを読み取るか、書名や著者名で探して登録します。読了の本は、マンガならマンガの本棚、それ以外は小説の本棚の最後（一番下の段の終わり）に自動で入り、積読・読書中・読みたいの本はそれぞれの棚に入ります。</li>
   <li>「何冊も続けて読み取る」を使うと、バーコードを次々に読み取ってまとめて登録できます。</li>
-  <li>マンガなど巻数のある本を1冊読み込むと、同じシリーズでまだ登録していない巻が出てきます。持っている巻を選ぶと一緒に登録できます。</li></ul>
+  <li>マンガなど巻数のある本を1冊読み込む（または検索して選ぶ）と、同じシリーズでまだ登録していない巻が出てきます。持っている巻を選ぶと一緒に登録できます。</li></ul>
   <h3>本を並べる</h3><ul>
   <li>本を長押しすると持ち上がります。そのまま好きな段・位置へ動かせます（パソコンはドラッグ）。</li>
   <li>同じ段にある同じシリーズは、まとめて巻数順に動きます。1冊だけ動かしたいときは「シリーズまとめて動かす」をオフにします。</li>
@@ -1411,7 +1412,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v111';let updAt=0;
+const APP_V='hondana-v112';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
