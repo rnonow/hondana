@@ -451,7 +451,7 @@ const VOL_RE=/[\s　]*(?:[（(［\[]\s*)?(?:第|巻|vol\.?|Vol\.?|VOL\.?|#)?\s*(
 function volOf(b){if(b.vol!==undefined&&b.vol!=='')return parseFloat(z2h(b.vol))||0;const m=z2h(b.title).match(VOL_RE);if(!m)return 0;return {上:1,中:2,下:3}[m[1]]||parseInt(m[1])}
 // 「葬送のフリーレン = FRIEREN.」のような併記タイトルを外す
 const cleanTitle=t=>String(t||'').replace(/\s+[=＝]\s.*$/,m=>{const v=z2h(m).match(VOL_RE);return v?' '+v[0].trim():''}).trim();
-function seriesOf(b){if(b.series)return b.series.trim();const t=cleanTitle(z2h(b.title));const m=t.match(VOL_RE);return (m?t.slice(0,m.index):t).replace(/[\s　.,:：・-]+$/,'').trim()}
+function seriesOf(b){if(b.series)return b.series.trim();let t=cleanTitle(z2h(b.title));let m=t.match(VOL_RE);if(m){t=t.slice(0,m.index);if(/[)）\]］]$/.test(t)&&(m=t.match(VOL_RE)))t=t.slice(0,m.index)}return t.replace(/[\s　.,:：・-]+$/,'').trim()}
 const byVol=(a,b)=>seriesOf(S.books[a]).localeCompare(seriesOf(S.books[b]),'ja')||volOf(S.books[a])-volOf(S.books[b]);
 /* ---- 本の見た目 ---- */
 /* 背表紙は単色。同じシリーズは色・高さ・幅がそろう。色は 本ごとの指定 → シリーズの指定 → 自動 の順 */
@@ -993,7 +993,7 @@ function addBook(pre){SER={list:[],on:new Set()};const b={id:uid(),isbn:'',title
     const dup=Object.values(S.books).find(x=>x.isbn===isbn);if(dup){m.textContent=`この本は登録済みです（${placeOf(dup.id)}）`;m.classList.add('err')}
     else m.textContent='検索中…';
     const r=await lookup(isbn);readForm(b);b.isbn=isbn;const t0=b.title;
-    if(r){Object.assign(b,r);if(volOf({title:t0})&&!volOf(b)&&!b.vol)b.title=t0;delete b.src;if(!dup)m.textContent=`${r.src} で見つかりました。内容を確認して追加してください。`}
+    if(r){Object.assign(b,r);if(volOf({title:t0})&&!b.vol)b.title=t0;delete b.src;if(!dup)m.textContent=`${r.src} で見つかりました。内容を確認して追加してください。`}
     else{m.textContent='見つかりませんでした（またはこの環境では外部APIに接続できません）。手入力してください。';m.classList.add('err')}
     $('#fwrap').innerHTML=form(b,1);bindImg(b);showSeries(b)};
   $('#scanBtn').onclick=()=>{primeSound();$('#lmsg').className='msg';$('#lmsg').textContent='本の裏表紙の「978」で始まるバーコードを枠に入れてください';scan(code=>{$('#isbn').value=code;go()})};
@@ -1028,7 +1028,7 @@ async function findSeries(b){const ser=seriesOf(b),key=normKey(ser);if(!ser||!vo
   return [...byVol.values()].sort((x,y)=>volOf(x)-volOf(y))}
 async function showSeries(b){const box=$('#serBox');SER={list:[],on:new Set()};if(!box)return;box.innerHTML='';const v0=volOf(b);if(!v0)return;
   box.innerHTML='<p class="msg">同じシリーズのほかの巻を探しています…</p>';let L=[],ng=false;try{L=await findSeries(b)}catch(e){ng=true}
-  if(!$('#serBox'))return;if(!L.length){box.innerHTML=ng?'<p class="msg err">シリーズのほかの巻を探せませんでした <button data-retry>もう一度</button></p>':'';box.onclick=e=>{if(e.target.closest('[data-retry]'))showSeries(b)};return}SER.list=L;
+  if(!$('#serBox'))return;if(!L.length){box.innerHTML=ng?'<p class="msg err">シリーズのほかの巻を探せませんでした <button data-retry>もう一度</button></p>':`<p class="msg">「${esc(seriesOf(b))}」のほかの巻は見つかりませんでした</p>`;box.onclick=e=>{if(e.target.closest('[data-retry]'))showSeries(b)};return}SER.list=L;
   const draw=()=>{box.innerHTML=`<div class="fld" style="border:1px solid var(--line);border-radius:12px;padding:10px"><label style="font-weight:700;color:var(--ink)">「${esc(seriesOf(b))}」のほかの巻もまとめて登録（${SER.on.size}冊選択）</label>
     <div class="btns" style="margin:6px 0"><button data-s="upto">1〜${v0}巻</button><button data-s="all">全部</button><button data-s="none">なし</button></div>
     <div class="follow">${L.map((x,i)=>`<button class="chip" data-i="${i}" aria-pressed="${SER.on.has(i)}" style="${SER.on.has(i)?'background:var(--acc);color:#fff;border-color:var(--acc)':''}">${volOf(x)}巻</button>`).join('')}</div>
@@ -1412,7 +1412,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#view='))show(location.hash.slice(1)||'shelf')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版の確認：起動時とアプリに戻った時に sw.js の版を見て、違えば更新する（データはそのまま） */
-const APP_V='hondana-v113';let updAt=0;
+const APP_V='hondana-v114';let updAt=0;
 async function checkUpdate(auto){if(location.protocol!=='https:'||Date.now()-updAt<60e3)return;updAt=Date.now();
   try{const t=await fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/const V = '([^']+)'/)||[])[1];if(!v||v===APP_V)return;
     try{await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
